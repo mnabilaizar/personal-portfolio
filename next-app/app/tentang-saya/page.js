@@ -29,7 +29,7 @@ export default function PersonalPage() {
           <div className={styles.personalCopy}>
             <section aria-labelledby="hiking-title">
               <h2 id="hiking-title" className={styles.detailHeading}>Naik gunung</h2>
-              <p>Saya suka mendaki gunung di waktu luang, termasuk perjalanan ke Gunung Papandayan dan Gunung Puntang.</p>
+              <p>Saya suka mendaki di waktu luang.</p>
             </section>
             <section aria-labelledby="music-title">
               <h2 id="music-title" className={styles.detailHeading}>Musik</h2>
@@ -42,13 +42,12 @@ export default function PersonalPage() {
           <figure className={styles.personalFigure}>
             <div className={styles.personalPhoto}>
               <Image
-                src="/portrait/puntang.webp"
-                alt="Izar duduk di atas batu menghadap pegunungan di Gunung Puntang"
+                src="/portrait/pendakian.webp"
+                alt="Izar duduk di atas batu menghadap perbukitan saat mendaki"
                 fill
                 sizes="(max-width: 740px) 90vw, 44vw"
               />
             </div>
-            <figcaption>Gunung Puntang</figcaption>
           </figure>
         </div>
       </main>

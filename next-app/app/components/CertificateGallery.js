@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { motion } from "motion/react";
 import styles from "./CertificateGallery.module.css";
 
 const fullDate = new Intl.DateTimeFormat("id-ID", {
@@ -14,6 +15,23 @@ const monthAndYear = new Intl.DateTimeFormat("id-ID", {
   year: "numeric",
   timeZone: "UTC",
 });
+
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+const hoverTransition = { duration: 0.17, ease: [0.22, 1, 0.36, 1] };
+
+function subscribeToMotionPreference(callback) {
+  const preference = window.matchMedia(reducedMotionQuery);
+  preference.addEventListener("change", callback);
+  return () => preference.removeEventListener("change", callback);
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia(reducedMotionQuery).matches;
+}
+
+function getServerMotionPreference() {
+  return true;
+}
 
 function CertificateDate({ date }) {
   if (!date) return null;
@@ -43,6 +61,7 @@ function CertificateTitle({ title }) {
 export default function CertificateGallery({ certificates, children }) {
   const [activeId, setActiveId] = useState(null);
   const [previewState, setPreviewState] = useState("loading");
+  const reduceMotion = useSyncExternalStore(subscribeToMotionPreference, prefersReducedMotion, getServerMotionPreference);
   const trackRef = useRef(null);
   const touchStartRef = useRef(null);
   const viewerRef = useRef(null);
@@ -54,15 +73,37 @@ export default function CertificateGallery({ certificates, children }) {
   const viewableCertificates = certificates.filter(hasDocument);
   const activeIndex = viewableCertificates.findIndex(({ id }) => id === activeId);
   const activeCertificate = viewableCertificates[activeIndex];
+  const press = reduceMotion ? undefined : { scale: 0.98 };
 
   useEffect(() => {
     const viewer = viewerRef.current;
 
     if (activeId !== null && viewer && !viewer.open) {
       viewer.showModal();
-      closeRef.current?.focus();
+      closeRef.current?.focus({ preventScroll: true });
     }
   }, [activeId]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    function holdAtEdge(event) {
+      const start = touchStartRef.current;
+      if (!start || event.touches.length !== 1 || !event.cancelable) return;
+
+      const { clientX, clientY } = event.touches[0];
+      const dx = clientX - start.clientX;
+      const dy = clientY - start.clientY;
+      if (dx * -start.edge > 5 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        // A swipe out of the list wraps on release. Regular swipes stay native.
+        event.preventDefault();
+      }
+    }
+
+    track.addEventListener("touchmove", holdAtEdge, { passive: false });
+    return () => track.removeEventListener("touchmove", holdAtEdge);
+  }, [certificates.length]);
 
   function moveGallery(step) {
     const track = trackRef.current;
@@ -75,8 +116,6 @@ export default function CertificateGallery({ certificates, children }) {
       ? positions.find((position) => position > offset + 2)
       : positions.findLast((position) => position < offset - 2);
     const fallback = step === 1 ? 0 : end;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     track.scrollTo({ left: next ?? fallback, behavior: next === undefined || reduceMotion ? "auto" : "smooth" });
   }
 
@@ -113,13 +152,13 @@ export default function CertificateGallery({ certificates, children }) {
     const dy = clientY - start.clientY;
     const track = event.currentTarget;
     const end = track.scrollWidth - track.clientWidth;
-    const atEdge = start.edge === -1 ? track.scrollLeft <= 2 : track.scrollLeft >= end - 2;
-    if (atEdge && dx * -start.edge > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-      moveGallery(start.edge);
+    if (dx * -start.edge > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      track.scrollTo({ left: start.edge === 1 ? 0 : end, behavior: "auto" });
     }
   }
 
   function openViewer(event, id) {
+    event.currentTarget.dispatchEvent(new CustomEvent("portfolio:dialog-opening", { bubbles: true }));
     openerRef.current = event.currentTarget;
     setPreviewState("loading");
     setActiveId(id);
@@ -180,19 +219,23 @@ export default function CertificateGallery({ certificates, children }) {
         {children}
         {certificates.length > 1 && (
           <div className={styles.galleryControls} role="group" aria-label="Navigasi galeri sertifikat">
-            <button
+            <motion.button
               type="button"
               className={styles.arrow}
               data-direction="previous"
               aria-label="Geser ke sertifikat sebelumnya"
               aria-controls={trackId}
+              whileTap={press}
+              transition={hoverTransition}
               onClick={() => moveGallery(-1)}
             />
-            <button
+            <motion.button
               type="button"
               className={styles.arrow}
               aria-label="Geser ke sertifikat berikutnya"
               aria-controls={trackId}
+              whileTap={press}
+              transition={hoverTransition}
               onClick={() => moveGallery(1)}
             />
           </div>
@@ -205,57 +248,66 @@ export default function CertificateGallery({ certificates, children }) {
         role="list"
         ref={trackRef}
         tabIndex={certificates.length > 1 ? 0 : undefined}
+        data-lenis-prevent-horizontal
         onKeyDown={handleGalleryKeyDown}
         onTouchStart={rememberSwipe}
         onTouchEnd={finishSwipe}
         onTouchCancel={() => { touchStartRef.current = null; }}
       >
-        {certificates.map((certificate) => (
-          <li className={styles.record} key={certificate.id}>
-            {certificate.thumbnail && (
-              <div className={styles.media}>
-                <Image
-                  src={certificate.thumbnail.src}
-                  width={certificate.thumbnail.width}
-                  height={certificate.thumbnail.height}
-                  sizes="(max-width: 640px) 76vw, (max-width: 950px) 42vw, 430px"
-                  alt=""
-                />
-              </div>
-            )}
-            <div className={styles.credential}>
-              <h3 className={styles.credentialTitle}><CertificateTitle title={certificate.title} /></h3>
-              <div className={styles.cardFooter}>
-                <p className={styles.details}>
-                  {certificate.issuer && <span>{certificate.issuer}</span>}
-                  <CertificateDate date={certificate.date} />
-                </p>
-                <div className={styles.cardActions}>
-                  {hasDocument(certificate) && (
-                    <button
-                      type="button"
-                      className={styles.action}
-                      aria-haspopup="dialog"
-                      aria-label={`Lihat sertifikat ${certificate.title}`}
-                      onClick={(event) => openViewer(event, certificate.id)}
-                    >
-                      Lihat sertifikat
-                    </button>
-                  )}
-                  {(certificate.verificationUrl || certificate.documentUrl) && (
-                    <a
-                      className={styles.action}
-                      href={certificate.verificationUrl || certificate.documentUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${certificate.verificationUrl ? "Verifikasi sertifikat" : "Buka dokumen asli"} ${certificate.title}`}
-                    >
-                      {certificate.verificationUrl ? "Verifikasi" : "Dokumen asli"}
-                    </a>
-                  )}
+        {certificates.map((certificate, index) => (
+          <li className={styles.record} key={certificate.id} data-motion-entrance={index}>
+            <motion.div
+              className={styles.recordInner}
+              whileHover={reduceMotion ? undefined : { y: -4 }}
+              transition={hoverTransition}
+            >
+              {certificate.thumbnail && (
+                <div className={styles.media}>
+                  <Image
+                    src={certificate.thumbnail.src}
+                    width={certificate.thumbnail.width}
+                    height={certificate.thumbnail.height}
+                    sizes="(max-width: 640px) 76vw, (max-width: 950px) 42vw, 430px"
+                    alt=""
+                  />
+                </div>
+              )}
+              <div className={styles.credential}>
+                <h3 className={styles.credentialTitle}><CertificateTitle title={certificate.title} /></h3>
+                <div className={styles.cardFooter}>
+                  <p className={styles.details}>
+                    {certificate.issuer && <span>{certificate.issuer}</span>}
+                    <CertificateDate date={certificate.date} />
+                  </p>
+                  <div className={styles.cardActions}>
+                    {hasDocument(certificate) && (
+                      <motion.button
+                        type="button"
+                        className={styles.action}
+                        aria-haspopup="dialog"
+                        aria-label={`Lihat sertifikat ${certificate.title}`}
+                        whileTap={press}
+                        transition={hoverTransition}
+                        onClick={(event) => openViewer(event, certificate.id)}
+                      >
+                        Lihat sertifikat
+                      </motion.button>
+                    )}
+                    {(certificate.verificationUrl || certificate.documentUrl) && (
+                      <a
+                        className={styles.action}
+                        href={certificate.verificationUrl || certificate.documentUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${certificate.verificationUrl ? "Verifikasi sertifikat" : "Buka dokumen asli"} ${certificate.title}`}
+                      >
+                        {certificate.verificationUrl ? "Verifikasi" : "Dokumen asli"}
+                      </a>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </li>
         ))}
       </ul>
@@ -264,6 +316,7 @@ export default function CertificateGallery({ certificates, children }) {
         <dialog
           className={styles.viewer}
           ref={viewerRef}
+          data-lenis-prevent
           aria-labelledby={titleId}
           onCancel={(event) => {
             event.preventDefault();

@@ -3,10 +3,10 @@ export const profile = {
   nickname: "Izar",
   monogram: "NA",
   portfolioYear: 2026,
-  introduction: "Saya aktif dalam koordinasi staf, sponsorship, dan penggalangan dana di organisasi kampus.",
+  introduction: "Fokus saya pada analisis data dan pengembangan web. Di kampus, saya juga aktif di Inkubator IT dan HMIF ITB.",
   about: [
-    "Saya menempuh studi Sistem dan Teknologi Informasi di ITB. Dalam perkuliahan, saya menggunakan Python, SQL, C, dan Java untuk pemrograman dan pengolahan data.",
-    "Di luar kelas, saya membantu koordinasi staf dan pengelolaan data internal. Saya juga terlibat dalam komunikasi dengan calon sponsor, mitra, dan panitia kegiatan.",
+    "Saya menempuh studi Sistem dan Teknologi Informasi di Institut Teknologi Bandung, dengan fokus pada analisis data dan pengembangan web. Untuk mendalami analisis data di luar perkuliahan, saya menyelesaikan IBM Data Analyst Professional Certificate dan Foundations of Data Science dari Google.",
+    "Di luar kelas, saya berperan sebagai HR & Development Officer di Inkubator IT. Pengalaman organisasi saya juga mencakup sponsorship di ARKAVIDIA 11.0 dan penggalangan dana di Himpunan Mahasiswa Informatika ITB (HMIF ITB).",
   ],
   education: [
     {

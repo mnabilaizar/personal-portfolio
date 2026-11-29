@@ -1,4 +1,5 @@
-import Image from "next/image";
+import { Fragment } from "react";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import ContentEntrance from "./components/ContentEntrance";
 import CertificateGallery from "./components/CertificateGallery";
@@ -57,6 +58,55 @@ function SocialLinks({ contacts, label, secondary = false }) {
   );
 }
 
+function HeroPhoto() {
+  const alt = "Potret Muhammad Nabil Aizar Ramadhan mengenakan kacamata hitam";
+  const { props: desktop } = getImageProps({
+    alt,
+    src: "/portrait/izar-hero-scene.webp",
+    width: 1600,
+    height: 1108,
+    sizes: "(max-width: 1080px) 720px, 64vw",
+    loading: "eager",
+    fetchPriority: "high",
+  });
+  const { props: mobile } = getImageProps({
+    alt,
+    src: "/portrait/izar-hero-mobile.webp",
+    width: 920,
+    height: 1419,
+    sizes: "(max-width: 500px) 445px, 100vw",
+  });
+
+  return (
+    <div className={styles.heroVisual}>
+      <picture className={styles.heroScene}>
+        <source media="(max-width: 680px)" srcSet={mobile.srcSet} sizes={mobile.sizes} />
+        <img {...desktop} alt={alt} className={styles.heroPhoto} />
+      </picture>
+    </div>
+  );
+}
+
+function SectionHeading({ id, children, personal = false }) {
+  return (
+    <h2
+      id={id}
+      className={personal ? `${styles.sectionTitle} ${styles.personalTitle}` : styles.sectionTitle}
+      aria-label={children}
+      data-word-heading
+    >
+      <span aria-hidden="true">
+        {children.split(" ").map((word, index) => (
+          <Fragment key={index}>
+            {index > 0 && " "}
+            <span className={styles.headingWord} data-word>{word}</span>
+          </Fragment>
+        ))}
+      </span>
+    </h2>
+  );
+}
+
 export default function Home() {
   const { institution, program } = profile.education[0];
   const [first, middle, ...rest] = profile.name.split(" ");
@@ -82,23 +132,13 @@ export default function Home() {
       <main id="portfolio-main">
         <ContentEntrance />
         <section id="home" aria-labelledby="home-title" tabIndex={-1} className={styles.hero}>
+          <HeroPhoto />
           <div className={`${styles.container} ${styles.heroInner}`}>
             <div className={styles.heroIdentity}>
               <p className={styles.heroEducation}>Mahasiswa {program} · ITB</p>
               <h1 id="home-title">
                 <span>{first} {middle}</span>{" "}<span>{rest.join(" ")}</span>
               </h1>
-            </div>
-            <div className={styles.heroVisual}>
-              <Image
-                className={styles.heroPhoto}
-                src="/portrait/papandayan.webp"
-                alt="Izar berdiri di hutan Gunung Papandayan"
-                fill
-                sizes="(max-width: 680px) 100vw, (max-width: 1580px) 54vw, 855px"
-                loading="eager"
-                fetchPriority="high"
-              />
             </div>
             <div className={styles.heroDetails}>
               <p className={styles.heroSummary}>{profile.introduction}</p>
@@ -112,8 +152,8 @@ export default function Home() {
 
         <div className={styles.container}>
           <section id="tentang" aria-labelledby="about-title" tabIndex={-1} className={styles.section}>
-            <h2 id="about-title" className={styles.sectionTitle} data-entrance>Tentang saya</h2>
-            <div className={styles.aboutGrid}>
+            <SectionHeading id="about-title">Tentang saya</SectionHeading>
+            <div className={styles.aboutGrid} data-motion-entrance="">
               <div className={styles.aboutCopy}>
                 {profile.about.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
               </div>
@@ -141,10 +181,10 @@ export default function Home() {
           </section>
 
           <section id="kemampuan" aria-labelledby="skills-title" tabIndex={-1} className={styles.section}>
-            <h2 id="skills-title" className={styles.sectionTitle} data-entrance>Kemampuan dan perangkat</h2>
+            <SectionHeading id="skills-title">Kemampuan dan perangkat</SectionHeading>
             <div className={styles.skillGroups}>
               {profile.skills.map(({ label, description, tools }) => (
-                <div className={styles.skillGroup} key={label}>
+                <div className={styles.skillGroup} key={label} data-motion-entrance="">
                   <div>
                     <h3>{label}</h3>
                     <p>{description}</p>
@@ -165,7 +205,7 @@ export default function Home() {
           </section>
 
           <section id="pengalaman" aria-labelledby="experience-title" tabIndex={-1} className={styles.section}>
-            <h2 id="experience-title" className={styles.sectionTitle} data-entrance>Pengalaman</h2>
+            <SectionHeading id="experience-title">Pengalaman</SectionHeading>
             <ol className={styles.timeline} role="list">
               {profile.experience.map(({ organization, division, description, roles }) => (
                 <li key={organization} className={styles.experienceEntry}>
@@ -193,18 +233,18 @@ export default function Home() {
 
           <section id="sertifikat" aria-labelledby="certificates-title" tabIndex={-1} className={styles.section}>
             <CertificateGallery certificates={certificates}>
-              <h2 id="certificates-title" className={styles.sectionTitle} data-entrance>Sertifikat</h2>
+              <SectionHeading id="certificates-title">Sertifikat</SectionHeading>
             </CertificateGallery>
           </section>
 
           <section id="personal" aria-labelledby="personal-title" tabIndex={-1} className={styles.section}>
-            <h2 id="personal-title" className={`${styles.sectionTitle} ${styles.personalTitle}`} data-entrance>Di luar kampus</h2>
+            <SectionHeading id="personal-title" personal>Di luar kampus</SectionHeading>
             <p className={styles.personalSummary}>Saya suka naik gunung dan mendengarkan musik di waktu luang.</p>
             <Link href="/tentang-saya" className={styles.textLink}>Lihat hobi dan foto pendakian</Link>
           </section>
 
           <section id="kontak" aria-labelledby="contact-title" tabIndex={-1} className={`${styles.section} ${styles.contact}`}>
-            <h2 id="contact-title" className={styles.sectionTitle} data-entrance>Kontak</h2>
+            <SectionHeading id="contact-title">Kontak</SectionHeading>
             <SocialLinks contacts={profile.contacts} label="Kontak dan media sosial" secondary />
           </section>
         </div>

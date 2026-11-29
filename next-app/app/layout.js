@@ -1,6 +1,7 @@
 import localFont from "next/font/local";
 import { profile } from "./data/profile";
 import { siteUrl } from "./data/site";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 const sourceSerif = localFont({

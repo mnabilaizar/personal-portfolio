@@ -1,61 +1,144 @@
 "use client";
 
-import { useEffect } from "react";
+// @refresh reset
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+import { inView } from "motion";
+import { animate } from "motion/mini";
 
 export default function ContentEntrance() {
+  const revealed = useRef(new WeakSet());
+
   useEffect(() => {
     const main = document.getElementById("portfolio-main");
-    if (!main || !window.IntersectionObserver) return;
+    if (!main) return;
 
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (preference.matches) return;
+    const played = revealed.current;
 
-    const animations = new Map();
-    const observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
-        observer.unobserve(target);
-        if (
-          preference.matches ||
-          target.matches(":focus-within") ||
-          target.closest("section")?.matches(":focus-visible") ||
-          !target.animate
-        ) continue;
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.ticker.lagSmoothing(0);
 
-        const animation = target.animate([
-          { opacity: 0.3, transform: "translateY(10px)" },
-          { opacity: 1, transform: "translateY(0)" },
-        ], {
-          duration: 350,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          fill: "backwards",
-        });
-        animations.set(target, animation);
-        animation.onfinish = () => animations.delete(target);
+    function start() {
+      const lenis = new Lenis({
+        autoRaf: false,
+        lerp: 0.18,
+        syncTouch: false,
+        stopInertiaOnNavigate: true,
+      });
+      const tick = (seconds) => lenis.raf(seconds * 1000);
+      const unsubscribe = lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add(tick);
+
+      // Keep fragment navigation native and discard any remaining wheel inertia first.
+      function settleBeforeAnchor(event) {
+        const anchor = event.target instanceof Element && event.target.closest('a[href^="#"]');
+        if (anchor && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+          lenis.scrollTo(window.scrollY, { immediate: true });
+        }
       }
-    }, { threshold: 0.1 });
 
-    function stopAnimations() {
-      observer.disconnect();
-      for (const animation of animations.values()) animation.cancel();
-      animations.clear();
+      function settleBeforeDialog() {
+        lenis.scrollTo(window.scrollY, { immediate: true });
+      }
+
+      document.addEventListener("click", settleBeforeAnchor);
+      main.addEventListener("portfolio:dialog-opening", settleBeforeDialog);
+
+      const words = gsap.context((scope) => {
+        for (const heading of main.querySelectorAll("[data-word-heading]")) {
+          if (played.has(heading)) continue;
+
+          ScrollTrigger.create({
+            trigger: heading,
+            start: "top 93%",
+            once: true,
+            onEnter: scope.add(null, () => {
+              played.add(heading);
+              if (heading.closest("section")?.matches(":focus-visible")) return;
+
+              gsap.fromTo(heading.querySelectorAll("[data-word]"), { opacity: 0.3, y: 10 }, {
+                opacity: 1,
+                y: 0,
+                duration: 0.46,
+                stagger: 0.075,
+                ease: "power3.out",
+                clearProps: "opacity,transform",
+              });
+            }),
+          });
+        }
+      }, main);
+
+      const running = new Map();
+      const groups = [...main.querySelectorAll("[data-motion-entrance]")].filter((item) => !played.has(item));
+      const stopObserving = window.IntersectionObserver && Element.prototype.animate && inView(groups, (item) => {
+        played.add(item);
+        if (item.matches(":focus-within") || item.closest("section")?.matches(":focus-visible")) return;
+
+        const stagger = Number(item.dataset.motionEntrance || 0) % 3;
+        const controls = animate(item, { opacity: [0.38, 1], transform: ["translateY(14px)", "none"] }, {
+          duration: 0.42,
+          delay: stagger * 0.055,
+          ease: [0.22, 1, 0.36, 1],
+        });
+        running.set(item, controls);
+        controls.finished.then(() => {
+          running.delete(item);
+          item.style.removeProperty("opacity");
+          item.style.removeProperty("transform");
+        });
+      }, { amount: 0.18 });
+
+      function cancelEntrance(item) {
+        running.get(item)?.cancel();
+        running.delete(item);
+        item.style.removeProperty("opacity");
+        item.style.removeProperty("transform");
+      }
+
+      function revealFocused(event) {
+        const item = event.target.closest("[data-motion-entrance]");
+        if (item) cancelEntrance(item);
+      }
+
+      main.addEventListener("focusin", revealFocused);
+
+      let active = true;
+      document.fonts?.ready.then(() => {
+        if (!active) return;
+        lenis.resize();
+        ScrollTrigger.refresh();
+      });
+
+      return () => {
+        active = false;
+        main.removeEventListener("focusin", revealFocused);
+        main.removeEventListener("portfolio:dialog-opening", settleBeforeDialog);
+        document.removeEventListener("click", settleBeforeAnchor);
+        stopObserving?.();
+        for (const item of running.keys()) cancelEntrance(item);
+        words.revert();
+        gsap.ticker.remove(tick);
+        unsubscribe();
+        lenis.destroy();
+      };
     }
 
-    function revealFocused(event) {
-      const target = event.target.closest("[data-entrance]");
-      if (!target) return;
-      observer.unobserve(target);
-      animations.get(target)?.cancel();
-      animations.delete(target);
+    let stop;
+    function syncPreference() {
+      stop?.();
+      stop = preference.matches ? undefined : start();
     }
 
-    main.querySelectorAll("[data-entrance]").forEach((target) => observer.observe(target));
-    main.addEventListener("focusin", revealFocused);
-    preference.addEventListener("change", stopAnimations);
+    preference.addEventListener("change", syncPreference);
+    syncPreference();
     return () => {
-      stopAnimations();
-      preference.removeEventListener("change", stopAnimations);
-      main.removeEventListener("focusin", revealFocused);
+      preference.removeEventListener("change", syncPreference);
+      stop?.();
+      gsap.ticker.lagSmoothing(500, 33);
     };
   }, []);
 

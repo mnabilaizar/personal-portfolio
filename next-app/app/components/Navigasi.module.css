@@ -17,26 +17,6 @@
   margin-inline: auto;
 }
 
-.nama {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.14em;
-  color: var(--ink);
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1;
-  text-decoration: none;
-  transition: color var(--feedback) var(--ease-out);
-}
-
-.titik {
-  inline-size: 0.22em;
-  block-size: 0.22em;
-  background: var(--accent);
-  border-radius: 50%;
-}
-
 .tautan {
   display: flex;
   align-self: stretch;
@@ -63,8 +43,7 @@
 }
 
 .tautan a:hover,
-.tautan a[aria-current="location"],
-.nama:hover {
+.tautan a[aria-current="location"] {
   color: var(--accent);
 }
 
@@ -206,7 +185,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nama,
   .tautan a,
   .toggle {
     transition: none;

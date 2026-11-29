@@ -34,42 +34,26 @@ function hasDocument(certificate) {
   return Boolean(certificate.thumbnail || certificate.documentUrl);
 }
 
-export default function CertificateGallery({ certificates }) {
+function CertificateTitle({ title }) {
+  return title.split(/(Hands-On)/).map((part, index) =>
+    part === "Hands-On" ? <span key={index} className={styles.unbroken}>{part}</span> : part
+  );
+}
+
+export default function CertificateGallery({ certificates, children }) {
   const [activeId, setActiveId] = useState(null);
-  const [scrollEdges, setScrollEdges] = useState({ previous: false, next: false });
+  const [previewState, setPreviewState] = useState("loading");
   const trackRef = useRef(null);
+  const touchStartRef = useRef(null);
   const viewerRef = useRef(null);
   const closeRef = useRef(null);
   const openerRef = useRef(null);
-  const trackId = useId();
   const titleId = useId();
+  const trackId = useId();
 
   const viewableCertificates = certificates.filter(hasDocument);
   const activeIndex = viewableCertificates.findIndex(({ id }) => id === activeId);
   const activeCertificate = viewableCertificates[activeIndex];
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    function updateEdges() {
-      const previous = track.scrollLeft > 2;
-      const next = track.scrollWidth - track.clientWidth - track.scrollLeft > 2;
-
-      setScrollEdges((edges) => (
-        edges.previous === previous && edges.next === next ? edges : { previous, next }
-      ));
-    }
-
-    const resizeObserver = new ResizeObserver(updateEdges);
-    resizeObserver.observe(track);
-    track.addEventListener("scroll", updateEdges, { passive: true });
-
-    return () => {
-      resizeObserver.disconnect();
-      track.removeEventListener("scroll", updateEdges);
-    };
-  }, [certificates.length]);
 
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -80,30 +64,64 @@ export default function CertificateGallery({ certificates }) {
     }
   }, [activeId]);
 
-  function moveTrack(direction) {
-    if (!scrollEdges[direction]) return;
-
+  function moveGallery(step) {
     const track = trackRef.current;
-    const [first, second] = track.firstElementChild.children;
-    if (!second) return;
+    const end = track.scrollWidth - track.clientWidth;
+    if (end < 2) return;
 
-    const step = second.offsetLeft - first.offsetLeft;
-    track.scrollBy({ left: direction === "previous" ? -step : step });
+    const positions = [...new Set([...track.children].map((card) => Math.min(card.offsetLeft, end)))];
+    const offset = track.scrollLeft;
+    const next = step === 1
+      ? positions.find((position) => position > offset + 2)
+      : positions.findLast((position) => position < offset - 2);
+    const fallback = step === 1 ? 0 : end;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    track.scrollTo({ left: next ?? fallback, behavior: next === undefined || reduceMotion ? "auto" : "smooth" });
   }
 
-  function handleTrackKeyDown(event) {
-    if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) {
-      return;
-    }
+  function handleGalleryKeyDown(event) {
+    if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    moveGallery(event.key === "ArrowLeft" ? -1 : 1);
+  }
 
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-      event.preventDefault();
-      moveTrack(event.key === "ArrowLeft" ? "previous" : "next");
+  function rememberSwipe(event) {
+    touchStartRef.current = null;
+    if (event.touches.length !== 1) return;
+
+    const track = event.currentTarget;
+    const end = track.scrollWidth - track.clientWidth;
+    if (end < 2) return;
+
+    const offset = track.scrollLeft;
+    const edge = offset <= 16 ? -1 : offset >= end - 16 ? 1 : 0;
+    if (edge === 0) return;
+
+    const { clientX, clientY } = event.touches[0];
+    touchStartRef.current = { clientX, clientY, edge };
+  }
+
+  function finishSwipe(event) {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || event.touches.length !== 0) return;
+
+    const { clientX, clientY } = event.changedTouches[0];
+    const dx = clientX - start.clientX;
+    const dy = clientY - start.clientY;
+    const track = event.currentTarget;
+    const end = track.scrollWidth - track.clientWidth;
+    const atEdge = start.edge === -1 ? track.scrollLeft <= 2 : track.scrollLeft >= end - 2;
+    if (atEdge && dx * -start.edge > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      moveGallery(start.edge);
     }
   }
 
   function openViewer(event, id) {
     openerRef.current = event.currentTarget;
+    setPreviewState("loading");
     setActiveId(id);
   }
 
@@ -123,6 +141,7 @@ export default function CertificateGallery({ certificates }) {
       closeRef.current?.focus();
     }
 
+    setPreviewState("loading");
     setActiveId(next.id);
   }
 
@@ -152,48 +171,67 @@ export default function CertificateGallery({ certificates }) {
   }
 
   if (certificates.length === 0) {
-    return <p className={styles.empty}>Belum ada sertifikat untuk ditampilkan.</p>;
+    return <>{children}<p className={styles.empty}>Belum ada sertifikat untuk ditampilkan.</p></>;
   }
 
   return (
     <div className={styles.gallery}>
-      <div
+      <div className={styles.galleryHeader}>
+        {children}
+        {certificates.length > 1 && (
+          <div className={styles.galleryControls} role="group" aria-label="Navigasi galeri sertifikat">
+            <button
+              type="button"
+              className={styles.arrow}
+              data-direction="previous"
+              aria-label="Geser ke sertifikat sebelumnya"
+              aria-controls={trackId}
+              onClick={() => moveGallery(-1)}
+            />
+            <button
+              type="button"
+              className={styles.arrow}
+              aria-label="Geser ke sertifikat berikutnya"
+              aria-controls={trackId}
+              onClick={() => moveGallery(1)}
+            />
+          </div>
+        )}
+      </div>
+      <ul
         id={trackId}
-        className={styles.track}
+        className={styles.list}
+        aria-label="Daftar sertifikat"
+        role="list"
         ref={trackRef}
-        role="region"
-        aria-label="Galeri sertifikat"
-        tabIndex={0}
-        onKeyDown={handleTrackKeyDown}
+        tabIndex={certificates.length > 1 ? 0 : undefined}
+        onKeyDown={handleGalleryKeyDown}
+        onTouchStart={rememberSwipe}
+        onTouchEnd={finishSwipe}
+        onTouchCancel={() => { touchStartRef.current = null; }}
       >
-        <ul className={styles.list} role="list">
-          {certificates.map((certificate) => (
-            <li className={styles.record} key={certificate.id}>
-              {certificate.thumbnail ? (
-                <div className={styles.media}>
-                  <Image
-                    src={certificate.thumbnail.src}
-                    width={certificate.thumbnail.width}
-                    height={certificate.thumbnail.height}
-                    sizes="(max-width: 600px) 80vw, (max-width: 950px) 45vw, 360px"
-                    alt=""
-                  />
-                </div>
-              ) : (
-                <div className={`${styles.media} ${styles.typePreview}`}>
-                  <h3 className={styles.credentialTitle}>{certificate.title}</h3>
-                </div>
-              )}
-              <div className={styles.credential}>
-                {certificate.thumbnail && (
-                  <h3 className={styles.credentialTitle}>{certificate.title}</h3>
-                )}
-                <div className={styles.cardFooter}>
-                  <p className={styles.details}>
-                    {certificate.issuer && <span>{certificate.issuer}</span>}
-                    <CertificateDate date={certificate.date} />
-                  </p>
-                  {hasDocument(certificate) ? (
+        {certificates.map((certificate) => (
+          <li className={styles.record} key={certificate.id}>
+            {certificate.thumbnail && (
+              <div className={styles.media}>
+                <Image
+                  src={certificate.thumbnail.src}
+                  width={certificate.thumbnail.width}
+                  height={certificate.thumbnail.height}
+                  sizes="(max-width: 640px) 76vw, (max-width: 950px) 42vw, 430px"
+                  alt=""
+                />
+              </div>
+            )}
+            <div className={styles.credential}>
+              <h3 className={styles.credentialTitle}><CertificateTitle title={certificate.title} /></h3>
+              <div className={styles.cardFooter}>
+                <p className={styles.details}>
+                  {certificate.issuer && <span>{certificate.issuer}</span>}
+                  <CertificateDate date={certificate.date} />
+                </p>
+                <div className={styles.cardActions}>
+                  {hasDocument(certificate) && (
                     <button
                       type="button"
                       className={styles.action}
@@ -203,46 +241,24 @@ export default function CertificateGallery({ certificates }) {
                     >
                       Lihat sertifikat
                     </button>
-                  ) : certificate.verificationUrl && (
+                  )}
+                  {(certificate.verificationUrl || certificate.documentUrl) && (
                     <a
                       className={styles.action}
-                      href={certificate.verificationUrl}
+                      href={certificate.verificationUrl || certificate.documentUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`Verifikasi sertifikat ${certificate.title}`}
+                      aria-label={`${certificate.verificationUrl ? "Verifikasi sertifikat" : "Buka dokumen asli"} ${certificate.title}`}
                     >
-                      Verifikasi sertifikat
+                      {certificate.verificationUrl ? "Verifikasi" : "Dokumen asli"}
                     </a>
                   )}
                 </div>
               </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {(scrollEdges.previous || scrollEdges.next) && (
-        <div className={styles.trackControls} role="group" aria-label="Navigasi galeri sertifikat">
-          <button
-            type="button"
-            className={styles.trackArrow}
-            data-direction="previous"
-            aria-label="Geser ke sertifikat sebelumnya"
-            aria-controls={trackId}
-            aria-disabled={!scrollEdges.previous}
-            onClick={() => moveTrack("previous")}
-          />
-          <button
-            type="button"
-            className={styles.trackArrow}
-            data-direction="next"
-            aria-label="Geser ke sertifikat berikutnya"
-            aria-controls={trackId}
-            aria-disabled={!scrollEdges.next}
-            onClick={() => moveTrack("next")}
-          />
-        </div>
-      )}
+            </div>
+          </li>
+        ))}
+      </ul>
 
       {viewableCertificates.length > 0 && (
         <dialog
@@ -260,7 +276,7 @@ export default function CertificateGallery({ certificates }) {
               <div className={styles.viewerHeader}>
                 <div>
                   <h3 id={titleId} className={styles.viewerTitle}>
-                    {activeCertificate.title}
+                    <CertificateTitle title={activeCertificate.title} />
                   </h3>
                   <p className={styles.details}>
                     {activeCertificate.issuer && <span>{activeCertificate.issuer}</span>}
@@ -274,12 +290,21 @@ export default function CertificateGallery({ certificates }) {
 
               {activeCertificate.thumbnail && (
                 <div className={styles.preview}>
+                  {previewState !== "loaded" && (
+                    <p className={styles.previewStatus} role="status">
+                      {previewState === "error" ? "Pratinjau gagal dimuat." : "Memuat pratinjau…"}
+                    </p>
+                  )}
                   <Image
+                    key={activeCertificate.id}
                     src={activeCertificate.thumbnail.src}
                     width={activeCertificate.thumbnail.width}
                     height={activeCertificate.thumbnail.height}
                     sizes="(max-width: 800px) 90vw, 770px"
                     alt={activeCertificate.thumbnail.alt || `Pratinjau ${activeCertificate.title}`}
+                    onLoad={() => setPreviewState("loaded")}
+                    onError={() => setPreviewState("error")}
+                    data-status={previewState}
                   />
                 </div>
               )}

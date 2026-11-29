@@ -6,7 +6,7 @@ import styles from "./Navigasi.module.css";
 const mobileQuery = "(max-width: 820px)";
 const menuId = "navigasi-utama";
 
-export default function Navigasi({ items, name }) {
+export default function Navigasi({ items, name, monogram }) {
   const homeId = items[0].id;
   const [activeId, setActiveId] = useState(homeId);
   const [isOpen, setIsOpen] = useState(false);
@@ -133,11 +133,11 @@ export default function Navigasi({ items, name }) {
       <nav className={styles.navigasi} aria-label="Navigasi utama">
         <a
           href={"#" + homeId}
-          className={styles.nama}
+          className="brand-mark"
+          aria-label={`${name}, beranda`}
           onClick={(event) => followAnchor(event, homeId)}
         >
-          {name}
-          <span className={styles.titik} aria-hidden="true" />
+          {monogram}
         </a>
 
         <button

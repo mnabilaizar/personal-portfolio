@@ -1,10 +1,11 @@
 export const profile = {
   name: "Muhammad Nabil Aizar Ramadhan",
   nickname: "Izar",
+  monogram: "NA",
   portfolioYear: 2026,
-  introduction: "Dasar pemrograman dan analisis data, dengan pengalaman organisasi di bidang HR, sponsorship, dan penggalangan dana.",
+  introduction: "Saya aktif dalam koordinasi staf, sponsorship, dan penggalangan dana di organisasi kampus.",
   about: [
-    "Dalam perkuliahan, saya menggunakan Python, SQL, C, dan Java untuk mempelajari pemrograman dan pengolahan data.",
+    "Saya menempuh studi Sistem dan Teknologi Informasi di ITB. Dalam perkuliahan, saya menggunakan Python, SQL, C, dan Java untuk pemrograman dan pengolahan data.",
     "Di luar kelas, saya membantu koordinasi staf dan pengelolaan data internal. Saya juga terlibat dalam komunikasi dengan calon sponsor, mitra, dan panitia kegiatan.",
   ],
   education: [
@@ -34,7 +35,7 @@ export const profile = {
       ],
     },
     {
-      label: "Web",
+      label: "Pengembangan web",
       description: "Teknologi yang saya gunakan untuk membangun antarmuka dan situs ini.",
       tools: [
         { name: "HTML", icon: "html" },
@@ -45,7 +46,7 @@ export const profile = {
       ],
     },
     {
-      label: "Data dan tools",
+      label: "Data dan perangkat kerja",
       description: "Perangkat untuk mengolah dan memvisualisasikan data, mengelola kode, dan mengonfigurasi ERP dalam tugas kuliah.",
       tools: [
         { name: "Microsoft Excel", icon: "excel" },
@@ -85,8 +86,7 @@ export const profile = {
           title: "Sponsorship Staff",
           start: "2026-10",
           highlights: [
-            "Membantu tim sponsorship mendekati calon sponsor.",
-            "Mendukung komunikasi dengan mitra.",
+            "Membantu tim sponsorship menghubungi calon sponsor dan berkomunikasi dengan mitra.",
           ],
         },
       ],
@@ -118,6 +118,7 @@ export const profile = {
       roles: [
         {
           title: "Product Management Explorer",
+          type: "Pelatihan",
           start: "2026-06",
           highlights: [
             "Mengikuti pelatihan product management yang membahas siklus pengembangan produk, validasi pasar, dan kerangka kerja inti.",

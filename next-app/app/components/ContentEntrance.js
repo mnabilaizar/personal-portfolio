@@ -23,11 +23,10 @@ export default function ContentEntrance() {
         ) continue;
 
         const animation = target.animate([
-          { opacity: 0, transform: "translateY(12px)" },
+          { opacity: 0.3, transform: "translateY(10px)" },
           { opacity: 1, transform: "translateY(0)" },
         ], {
-          duration: 420,
-          delay: target.hasAttribute("data-entrance-delay") ? 64 : 0,
+          duration: 350,
           easing: "cubic-bezier(0.22, 1, 0.36, 1)",
           fill: "backwards",
         });

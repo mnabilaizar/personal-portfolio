@@ -18,26 +18,14 @@ export default function PersonalPage() {
   return (
     <>
       <header className={`${styles.container} ${styles.personalNav}`}>
-        <Link className={styles.personalBrand} href="/" aria-label="Izar, beranda">
-          {profile.nickname}<span aria-hidden="true">.</span>
+        <Link className="brand-mark" href="/" aria-label={`${profile.name}, beranda`}>
+          {profile.monogram}
         </Link>
         <Link className={styles.textLink} href="/#tentang">Kembali ke profil</Link>
       </header>
       <main className={`${styles.container} ${styles.personalMain}`}>
         <h1 className={styles.sectionTitle}>Di luar kampus</h1>
         <div className={styles.personalGrid}>
-          <figure className={styles.personalFigure}>
-            <div className={styles.personalPhoto}>
-              <Image
-                src="/portrait/puntang.webp"
-                alt="Izar duduk di atas batu menghadap pegunungan di Gunung Puntang"
-                fill
-                sizes="(max-width: 740px) 90vw, 44vw"
-                loading="eager"
-              />
-            </div>
-            <figcaption>Gunung Puntang</figcaption>
-          </figure>
           <div className={styles.personalCopy}>
             <section aria-labelledby="hiking-title">
               <h2 id="hiking-title" className={styles.detailHeading}>Naik gunung</h2>
@@ -51,6 +39,17 @@ export default function PersonalPage() {
               </ul>
             </section>
           </div>
+          <figure className={styles.personalFigure}>
+            <div className={styles.personalPhoto}>
+              <Image
+                src="/portrait/puntang.webp"
+                alt="Izar duduk di atas batu menghadap pegunungan di Gunung Puntang"
+                fill
+                sizes="(max-width: 740px) 90vw, 44vw"
+              />
+            </div>
+            <figcaption>Gunung Puntang</figcaption>
+          </figure>
         </div>
       </main>
       <footer className={`${styles.container} ${styles.footer}`}>

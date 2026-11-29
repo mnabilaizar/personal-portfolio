@@ -3,10 +3,10 @@ import { profile } from "./data/profile";
 import { siteUrl } from "./data/site";
 import "./globals.css";
 
-const plexSans = localFont({
-  src: "./fonts/ibm-plex-sans-latin.woff2",
-  variable: "--font-plex-sans",
-  weight: "400 700",
+const sourceSerif = localFont({
+  src: "./fonts/source-serif-4-latin.woff2",
+  variable: "--font-display",
+  weight: "500",
   display: "swap",
 });
 
@@ -34,11 +34,11 @@ export const metadata = {
   },
 };
 
-export const viewport = { themeColor: "#141310" };
+export const viewport = { themeColor: "#13171b" };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id" className={plexSans.variable}>
+    <html lang="id" className={sourceSerif.variable}>
       <body>{children}</body>
     </html>
   );

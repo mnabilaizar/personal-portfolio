@@ -3,37 +3,37 @@ import Link from "next/link";
 import { profile } from "../data/profile";
 import styles from "../page.module.css";
 
-const title = `Di luar kampus | ${profile.nickname}`;
-const description = "Hobi Izar di luar kampus, dari naik gunung hingga mendengarkan musik.";
+const title = `Outside class | ${profile.nickname}`;
+const description = "Izar’s interests outside class, including hiking and music.";
 const canonical = process.env.VERCEL_PROJECT_PRODUCTION_URL ? "/tentang-saya" : undefined;
 
 export const metadata = {
   title,
   description,
   alternates: canonical ? { canonical } : undefined,
-  openGraph: { title, description, url: canonical, locale: "id_ID", type: "website" },
+  openGraph: { title, description, url: canonical, locale: "en_US", type: "website" },
 };
 
 export default function PersonalPage() {
   return (
     <>
       <header className={`${styles.container} ${styles.personalNav}`}>
-        <Link className="brand-mark" href="/" aria-label={`${profile.name}, beranda`}>
-          {profile.monogram}
+        <Link className="brand-mark" href="/" aria-label={`${profile.nickname}, home`}>
+          {profile.nickname}
         </Link>
-        <Link className={styles.textLink} href="/#tentang">Kembali ke profil</Link>
+        <Link className={styles.textLink} href="/#tentang">Back to profile</Link>
       </header>
       <main className={`${styles.container} ${styles.personalMain}`}>
-        <h1 className={styles.sectionTitle}>Di luar kampus</h1>
+        <h1 className={styles.sectionTitle}>Outside class</h1>
         <div className={styles.personalGrid}>
           <div className={styles.personalCopy}>
             <section aria-labelledby="hiking-title">
-              <h2 id="hiking-title" className={styles.detailHeading}>Naik gunung</h2>
-              <p>Saya suka mendaki di waktu luang.</p>
+              <h2 id="hiking-title" className={styles.detailHeading}>Hiking</h2>
+              <p>I like hiking in my free time.</p>
             </section>
             <section aria-labelledby="music-title">
-              <h2 id="music-title" className={styles.detailHeading}>Musik</h2>
-              <p>Beberapa musisi dan band yang sering saya dengarkan.</p>
+              <h2 id="music-title" className={styles.detailHeading}>Music</h2>
+              <p>A few artists and bands I listen to often.</p>
               <ul className={styles.artistList} role="list">
                 {profile.interests.musicArtists.map((artist) => <li key={artist}>{artist}</li>)}
               </ul>
@@ -43,7 +43,7 @@ export default function PersonalPage() {
             <div className={styles.personalPhoto}>
               <Image
                 src="/portrait/pendakian.webp"
-                alt="Izar duduk di atas batu menghadap perbukitan saat mendaki"
+                alt="Izar sitting on a rock overlooking the hills during a hike"
                 fill
                 sizes="(max-width: 740px) 90vw, 44vw"
               />

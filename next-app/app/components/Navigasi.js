@@ -6,7 +6,7 @@ import styles from "./Navigasi.module.css";
 const mobileQuery = "(max-width: 820px)";
 const menuId = "navigasi-utama";
 
-export default function Navigasi({ items, name, monogram }) {
+export default function Navigasi({ items, wordmark }) {
   const homeId = items[0].id;
   const [activeId, setActiveId] = useState(homeId);
   const [isOpen, setIsOpen] = useState(false);
@@ -55,8 +55,8 @@ export default function Navigasi({ items, name, monogram }) {
       }
     }
 
-    const resizeObserver = new ResizeObserver(scheduleUpdate);
-    resizeObserver.observe(document.body);
+    const resizeObserver = window.ResizeObserver ? new ResizeObserver(scheduleUpdate) : null;
+    resizeObserver?.observe(document.body);
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate);
     window.addEventListener("hashchange", scheduleUpdate);
@@ -64,7 +64,7 @@ export default function Navigasi({ items, name, monogram }) {
 
     return () => {
       window.cancelAnimationFrame(frame);
-      resizeObserver.disconnect();
+      resizeObserver?.disconnect();
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
       window.removeEventListener("hashchange", scheduleUpdate);
@@ -130,14 +130,14 @@ export default function Navigasi({ items, name, monogram }) {
 
   return (
     <header className={styles.header} ref={headerRef}>
-      <nav className={styles.navigasi} aria-label="Navigasi utama">
+      <nav className={styles.navigasi} aria-label="Main navigation">
         <a
           href={"#" + homeId}
           className="brand-mark"
-          aria-label={`${name}, beranda`}
+          aria-label={`${wordmark}, home`}
           onClick={(event) => followAnchor(event, homeId)}
         >
-          {monogram}
+          {wordmark}
         </a>
 
         <button
@@ -149,7 +149,7 @@ export default function Navigasi({ items, name, monogram }) {
           ref={toggleRef}
         >
           <span className={styles.toggleIcon} aria-hidden="true" />
-          {isOpen ? "Tutup" : "Menu"}
+          {isOpen ? "Close" : "Menu"}
         </button>
 
         <ul id={menuId} className={styles.tautan} data-open={isOpen}>

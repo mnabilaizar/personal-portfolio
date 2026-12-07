@@ -4,92 +4,114 @@
 }
 
 .hero {
+  --hero-height: clamp(32rem, 43vw, 41rem);
   position: relative;
   isolation: isolate;
 }
 
 .heroInner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1.35rem;
-  min-height: clamp(31rem, 48vw, 44rem);
-  padding-block: 4rem 4.7rem;
+  display: grid;
+  grid-template-columns: minmax(0, 58%);
+  grid-template-areas: "identity" "details";
+  align-content: center;
+  row-gap: 1.35rem;
+  min-height: var(--hero-height);
+  padding-block: 3rem;
 }
 
-.heroIdentity,
+.heroIdentity {
+  grid-area: identity;
+}
+
 .heroDetails {
-  max-width: min(69%, 47rem);
-}
-
-.heroVisual,
-.heroVisual::after {
-  position: absolute;
-  inset: 0;
+  grid-area: details;
 }
 
 .heroVisual {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto auto;
+  width: min(77%, 74rem);
+  height: var(--hero-height);
   pointer-events: none;
 }
 
 .heroVisual::after {
+  position: absolute;
+  inset: 0;
   background:
-    linear-gradient(to top, var(--canvas), transparent 22%),
-    linear-gradient(90deg, var(--canvas), color-mix(in srgb, var(--canvas) 88%, transparent) 26%, color-mix(in srgb, var(--canvas) 76%, transparent) 45%, transparent 66%);
+    linear-gradient(90deg, var(--canvas), color-mix(in srgb, var(--canvas) 88%, transparent) 23%, transparent 58%),
+    linear-gradient(0deg, var(--canvas), transparent 37%),
+    linear-gradient(180deg, var(--canvas), transparent 19%);
   content: "";
 }
 
-@media (width > 680px) {
-  .heroVisual::before {
-    position: absolute;
-    inset: 0 37% 0 0;
-    background: url("/portrait/hero-extension.webp") right center / cover no-repeat;
-    content: "";
-  }
-}
-
-.heroScene {
-  position: absolute;
-  inset: 0 0 0 36%;
-  mask-image: linear-gradient(90deg, transparent, black 28%);
-}
-
 .heroPhoto {
-  display: block;
-  width: 100%;
-  height: 100%;
   object-fit: cover;
-  object-position: center 47%;
+  object-position: center 30%;
+  filter: saturate(0.8);
 }
 
 .hero h1 {
-  width: fit-content;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(2.65rem, 5.45vw, 5.15rem);
-  font-weight: 500;
-  line-height: 0.99;
-  letter-spacing: -0.038em;
+  font-size: clamp(2.45rem, 5.3vw, 5.1rem);
+  font-weight: 630;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
 }
 
 .hero h1 span {
   display: block;
 }
 
-.heroEducation {
-  margin-bottom: 1.15rem;
-  color: var(--accent);
-  font-size: clamp(0.8125rem, 1.3vw, 0.9375rem);
+.overview {
+  border-top: 1px solid var(--line);
+}
+
+.overview ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.overview a {
+  display: grid;
+  gap: 0.22rem;
+  padding-block: 1.05rem;
+  text-decoration: none;
+}
+
+.overview strong {
   font-weight: 600;
+}
+
+.overview span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.overview a:is(:hover, :focus-visible) strong {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+
+.heroEducation {
+  max-width: 35ch;
+  margin-top: 1.2rem;
+  color: var(--ink);
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  font-weight: 500;
   text-wrap: pretty;
 }
 
 .heroSummary {
-  max-width: 37ch;
-  margin-bottom: 1.4rem;
+  max-width: 43ch;
+  margin-bottom: 1.3rem;
   color: var(--muted);
-  font-size: clamp(1rem, 1.55vw, 1.13rem);
+  font-size: clamp(0.98rem, 1.4vw, 1.075rem);
   text-wrap: pretty;
 }
 
@@ -97,21 +119,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem 1rem;
+  gap: 0.3rem 1rem;
 }
 
 .heroActions .contactLinks {
-  gap: 0.35rem;
-}
-
-.heroActions .contactLinks a {
-  padding-inline: 0.55rem;
-  border-color: transparent;
-  background: transparent;
-}
-
-.heroActions .contactLinks a:is(:hover, :focus-visible) {
-  border-color: var(--line);
+  gap: 0.65rem;
 }
 
 .heroActions .contactLinks img {
@@ -125,14 +137,24 @@
   border-top: 1px solid var(--line);
 }
 
+.editorialSection {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr);
+  align-items: start;
+  gap: 1.6rem clamp(1.65rem, 4vw, 4.3rem);
+}
+
 .sectionTitle {
   width: fit-content;
   margin-bottom: var(--space-heading);
-  font-size: clamp(1.95rem, 3.25vw, 3.15rem);
-  font-weight: 550;
-  line-height: 1.08;
-  letter-spacing: -0.027em;
-  text-wrap: balance;
+  font-size: clamp(1.75rem, 2.7vw, 2.45rem);
+  font-weight: 610;
+  line-height: 1.1;
+  letter-spacing: -0.046em;
+}
+
+.editorialSection > .sectionTitle {
+  margin-bottom: 0;
 }
 
 .headingWord {
@@ -152,32 +174,13 @@
 
 .aboutGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(1.75rem, 6vw, 6rem);
-}
-
-.personalFigure {
-  margin: 0;
-}
-
-.personalPhoto {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 5 / 4;
-  border-radius: var(--radius-sm);
-  background: var(--paper);
-}
-
-.personalPhoto img {
-  object-fit: cover;
-  object-position: center 83%;
+  gap: clamp(1.8rem, 4vw, 3rem);
 }
 
 .aboutCopy {
-  max-width: 51ch;
+  max-width: 63ch;
   color: var(--muted);
-  font-size: clamp(1rem, 1.65vw, 1.23rem);
+  font-size: clamp(1rem, 1.45vw, 1.15rem);
   text-wrap: pretty;
 }
 
@@ -186,7 +189,23 @@
 }
 
 .aboutCopy p + p {
-  margin-top: 1.1rem;
+  margin-top: 1rem;
+}
+
+.certificateLink {
+  margin-top: 0.4rem;
+}
+
+.educationPanel {
+  border-top: 1px solid var(--line);
+  padding-top: 1.15rem;
+}
+
+.detailHeading {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-weight: 550;
+  line-height: 1.25;
 }
 
 .educationList,
@@ -199,47 +218,23 @@
   list-style: none;
 }
 
-.educationRow h4,
-.experienceRole h4 {
-  font-size: 1.125rem;
-  font-weight: 600;
-}
-
-.textLink {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  color: var(--accent);
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-color: var(--link-rule);
-  text-underline-offset: 0.32em;
-  transition: color var(--feedback) var(--ease-out), text-decoration-color var(--feedback) var(--ease-out);
-}
-
-.textLink:hover {
-  color: var(--ink);
-  text-decoration-color: currentColor;
-}
-
-.detailHeading {
-  margin-bottom: 1rem;
-  font-size: clamp(1.35rem, 2.5vw, 1.9rem);
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.024em;
-}
-
 .educationRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
-  gap: 0.5rem 1.5rem;
-  padding-block: 0.85rem;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: start;
+  gap: 0.45rem 1.2rem;
+  padding-block: 0.8rem;
   border-top: 1px solid var(--line);
 }
 
 .educationRow:last-child {
   padding-bottom: 0;
+}
+
+.educationRow h4,
+.experienceRole h4 {
+  font-size: 1.07rem;
+  font-weight: 600;
 }
 
 .educationRow p {
@@ -256,55 +251,56 @@
 }
 
 .educationMeta .gpa {
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.skillGroups {
-  max-width: 65rem;
+  color: var(--accent);
+  font-weight: 550;
 }
 
 .skillGroup {
   display: grid;
-  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
-  gap: clamp(0.9rem, 4.3vw, 3.3rem);
-  padding-block: 1.05rem;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 0.9rem 1.5rem;
+  padding-block: 1.25rem;
   border-top: 1px solid var(--line);
 }
 
+.skillGroup:last-child {
+  padding-bottom: 0;
+}
+
 .skillGroup h3 {
-  font-size: clamp(1.13rem, 2.1vw, 1.4rem);
-  font-weight: 550;
+  font-size: 1.075rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .skillGroup p {
-  max-width: 36ch;
-  margin-top: 0.35rem;
+  max-width: 38ch;
+  margin-top: 0.3rem;
   color: var(--muted);
   font-size: 0.9375rem;
 }
 
 .technologyList {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: center;
-  gap: 0.25rem 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 0.8rem;
 }
 
 .technologyList li {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.6rem;
-  font-size: 0.9375rem;
+  min-height: 2.2rem;
+  font-size: 0.875rem;
   font-weight: 500;
-  line-height: 1.3;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
 .technologyIcon {
   display: grid;
-  min-width: 1.9rem;
+  width: 1.95rem;
   flex: none;
   place-items: center;
 }
@@ -312,6 +308,7 @@
 .technologyIcon img {
   display: block;
   max-width: 100%;
+  height: auto;
   object-fit: contain;
 }
 
@@ -320,12 +317,11 @@
   box-shadow: 0 0 0 1px var(--link-rule);
 }
 
-.timeline {
-  max-width: 62rem;
-}
-
 .experienceEntry {
-  padding-block: 1.4rem 1.6rem;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.8fr);
+  gap: 1rem clamp(1rem, 3vw, 2.5rem);
+  padding-block: 1.55rem;
   border-top: 1px solid var(--line);
 }
 
@@ -333,43 +329,41 @@
   padding-bottom: 0;
 }
 
-.organization {
-  margin-bottom: 1rem;
-}
-
 .organization h3 {
-  font-size: clamp(1.22rem, 2.6vw, 1.7rem);
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.018em;
+  font-size: clamp(1.12rem, 1.85vw, 1.35rem);
+  font-weight: 620;
+  line-height: 1.15;
+  letter-spacing: -0.023em;
 }
 
 .organization p {
-  margin-top: 0.25rem;
+  margin-top: 0.3rem;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: 0.9rem;
 }
 
 .experienceRole {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
   align-items: baseline;
-  gap: 0.35rem 1.65rem;
+  gap: 0.25rem 1rem;
 }
 
 .experienceRole + .experienceRole {
-  margin-top: 1.15rem;
+  margin-top: 1.1rem;
+}
+
+.roleType,
+.experiencePeriod {
+  font-size: 0.85rem;
 }
 
 .roleType {
   color: var(--muted);
-  font-size: 0.875rem;
 }
 
 .experiencePeriod {
   color: var(--accent);
-  font-size: 0.875rem;
-  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -385,29 +379,56 @@
 
 .experiencePoints li::marker {
   color: var(--accent);
-  font-size: 0.79em;
 }
 
-.personalTitle {
-  margin-bottom: 0.6rem;
-  font-size: clamp(2.05rem, 3.6vw, 3.1rem);
+.textLink {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.55em;
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--link-rule);
+  text-underline-offset: 0.32em;
+  transition: color var(--feedback) var(--ease-out), text-decoration-color var(--feedback) var(--ease-out);
+}
+
+.textLink:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+.linkArrow {
+  display: inline-block;
+  flex: none;
+  transition: transform 220ms var(--ease-out);
+}
+
+.compactSection {
+  padding-block: clamp(2.2rem, 4vw, 3.75rem);
 }
 
 .personalSummary {
-  margin-bottom: 0.2rem;
+  max-width: 44ch;
+  margin-bottom: 0.35rem;
   color: var(--muted);
 }
 
-.contact {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.6rem 3rem;
+.personalPhoto {
+  position: relative;
+  overflow: hidden;
+  background: var(--paper);
+  aspect-ratio: 5 / 4;
 }
 
-.contact .sectionTitle {
-  margin-bottom: 0;
+.personalPhoto img {
+  object-fit: cover;
+  object-position: center 83%;
+}
+
+.personalFigure {
+  margin: 0;
 }
 
 .contactLinks {
@@ -421,29 +442,37 @@
   min-height: 2.75rem;
   align-items: center;
   gap: 0.5rem;
-  padding-inline: 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 500;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 550;
   text-decoration: none;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--paper);
-  transition: background-color var(--feedback) var(--ease-out), border-color var(--feedback) var(--ease-out), transform var(--feedback) var(--ease-out);
+  transition: color var(--feedback) var(--ease-out);
 }
 
-.contactLinks a:hover,
-.contactLinks a:focus-visible {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, var(--paper));
+.contactLinks a:is(:hover, :focus-visible) {
+  color: var(--accent);
 }
 
-.contactLinks a:active {
-  transform: scale(0.98);
+.contact .contactLinks {
+  display: grid;
+  gap: 0;
+  max-width: 32rem;
+  border-top: 1px solid var(--line);
+}
+
+.contact .contactLinks a {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.6rem 0.15rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.contact .linkArrow {
+  margin-inline-start: auto;
+  color: var(--accent);
 }
 
 .contactLinks .secondaryContact {
-  border-color: transparent;
-  background: transparent;
   color: var(--muted);
 }
 
@@ -463,7 +492,7 @@
 }
 
 .footer {
-  padding-block: 1.1rem 1.35rem;
+  padding-block: 1.55rem 1.8rem;
   border-top: 1px solid var(--line);
 }
 
@@ -477,7 +506,7 @@
 }
 
 .personalMain .sectionTitle {
-  font-size: clamp(2.6rem, 5.8vw, 5rem);
+  font-size: clamp(2.35rem, 5vw, 4rem);
 }
 
 .personalGrid {
@@ -528,94 +557,103 @@
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  padding: 0.5rem 0.95rem;
-  border-radius: var(--radius-sm);
+  gap: 0.65rem;
+  padding: 0.45rem 0.85rem;
   border: 1px solid var(--link-rule);
+  border-radius: var(--radius-sm);
   color: var(--ink);
   font-weight: 600;
+  font-size: 0.95rem;
   text-decoration: none;
-  transition: background-color var(--feedback) var(--ease-out), transform var(--feedback) var(--ease-out);
+  transition: background-color var(--feedback) var(--ease-out), border-color var(--feedback) var(--ease-out);
 }
 
 .primaryAction:hover {
-  background: var(--accent);
-  color: var(--canvas);
+  border-color: var(--ink);
+  background: var(--paper);
 }
 
-.primaryAction:active {
-  transform: scale(0.98);
-}
-
-@media (max-width: 740px) {
-  .aboutGrid,
-  .personalGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .aboutCopy {
-    max-width: 36rem;
-  }
-}
-
-@media (max-width: 680px) {
+@media (max-width: 960px) {
   .heroInner {
-    justify-content: end;
-    gap: 0.85rem;
-    min-height: clamp(35.5rem, calc(100svh - var(--header-height) - 1.5rem), 43rem);
-    padding-block: 12rem 2.3rem;
-  }
-
-  .heroIdentity,
-  .heroDetails {
-    max-width: none;
-  }
-
-  .heroVisual::after {
-    background: linear-gradient(to bottom, transparent 35%, color-mix(in srgb, var(--canvas) 74%, transparent) 51%, color-mix(in srgb, var(--canvas) 92%, transparent) 68%, var(--canvas) 88%);
-  }
-
-  .heroScene {
-    inset: 0;
-    mask-image: none;
+    grid-template-columns: minmax(0, 52%);
   }
 
   .heroPhoto {
-    object-position: 45% center;
+    object-position: 17% 30%;
+  }
+
+  .editorialSection {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 820px) {
+  .experienceRole {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .heroInner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "identity" "photo" "details";
+    row-gap: 0;
+    min-height: 0;
+    padding-block: 2.35rem 2rem;
   }
 
   .hero h1 {
-    font-size: clamp(2.35rem, 10.2vw, 4.4rem);
-    letter-spacing: -0.042em;
+    font-size: clamp(2.2rem, 8.7vw, 3.65rem);
+    letter-spacing: -0.05em;
   }
 
   .heroEducation {
-    margin-bottom: 0.85rem;
+    margin-top: 0.8rem;
+  }
+
+  .heroVisual {
+    position: relative;
+    grid-area: photo;
+    width: auto;
+    height: clamp(18rem, 95vw, 28rem);
+    margin-top: -0.5rem;
+    margin-inline: calc(-1 * var(--gutter));
+  }
+
+  .heroVisual::after {
+    background: linear-gradient(180deg, var(--canvas), transparent 20%, transparent 65%, var(--canvas));
+  }
+
+  .heroPhoto {
+    object-position: center 27%;
   }
 
   .heroSummary {
-    margin-bottom: 0.8rem;
+    margin-bottom: 0.75rem;
   }
 
-  .heroActions {
-    column-gap: 0.45rem;
-  }
-
-  .heroActions .contactLinks a {
-    padding-inline: 0.35rem;
-  }
-
-  .skillGroup {
+  .personalGrid,
+  .experienceEntry {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .technologyList {
-    gap: 0.25rem 1rem;
   }
 }
 
 @media (max-width: 540px) {
-  .sectionTitle {
-    font-size: 2.05rem;
+  .overview ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .overview li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .overview a {
+    padding-block: 0.65rem;
+  }
+
+  .skillGroup {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .educationRow {
@@ -625,8 +663,19 @@
   .educationMeta {
     text-align: start;
   }
+}
 
-  .experienceRole {
-    grid-template-columns: minmax(0, 1fr);
+@media (prefers-reduced-motion: no-preference) {
+  .heroPhoto {
+    animation: portrait-in 460ms var(--ease-out) both;
   }
+
+  a:is(:hover, :focus-visible) .linkArrow {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes portrait-in {
+  from { opacity: 0.83; }
+  to { opacity: 1; }
 }

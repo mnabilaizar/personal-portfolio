@@ -119,6 +119,7 @@
     background: currentColor;
     border-radius: 1px;
     content: "";
+    transition: inset-block-start var(--feedback) var(--ease-out), inset-block-end var(--feedback) var(--ease-out), transform var(--feedback) var(--ease-out);
   }
 
   .toggleIcon::before {
@@ -156,6 +157,7 @@
 
   .tautan[data-open="true"] {
     display: block;
+    animation: disclose 230ms var(--ease-out) both;
   }
 
   .tautan li + li {
@@ -181,6 +183,18 @@
 
   .tautan a[aria-current="location"]::after {
     transform: scaleY(1);
+  }
+}
+
+@keyframes disclose {
+  from {
+    opacity: 0.55;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

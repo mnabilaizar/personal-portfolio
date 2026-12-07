@@ -5,12 +5,12 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import { motion } from "motion/react";
 import styles from "./CertificateGallery.module.css";
 
-const fullDate = new Intl.DateTimeFormat("id-ID", {
+const fullDate = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "long",
   timeZone: "UTC",
 });
 
-const monthAndYear = new Intl.DateTimeFormat("id-ID", {
+const monthAndYear = new Intl.DateTimeFormat("en-GB", {
   month: "long",
   year: "numeric",
   timeZone: "UTC",
@@ -210,7 +210,7 @@ export default function CertificateGallery({ certificates, children }) {
   }
 
   if (certificates.length === 0) {
-    return <>{children}<p className={styles.empty}>Belum ada sertifikat untuk ditampilkan.</p></>;
+    return <>{children}<p className={styles.empty}>No certificates to display.</p></>;
   }
 
   return (
@@ -218,12 +218,12 @@ export default function CertificateGallery({ certificates, children }) {
       <div className={styles.galleryHeader}>
         {children}
         {certificates.length > 1 && (
-          <div className={styles.galleryControls} role="group" aria-label="Navigasi galeri sertifikat">
+          <div className={styles.galleryControls} role="group" aria-label="Certificate gallery controls">
             <motion.button
               type="button"
               className={styles.arrow}
               data-direction="previous"
-              aria-label="Geser ke sertifikat sebelumnya"
+              aria-label="Previous certificate"
               aria-controls={trackId}
               whileTap={press}
               transition={hoverTransition}
@@ -232,7 +232,7 @@ export default function CertificateGallery({ certificates, children }) {
             <motion.button
               type="button"
               className={styles.arrow}
-              aria-label="Geser ke sertifikat berikutnya"
+              aria-label="Next certificate"
               aria-controls={trackId}
               whileTap={press}
               transition={hoverTransition}
@@ -244,7 +244,7 @@ export default function CertificateGallery({ certificates, children }) {
       <ul
         id={trackId}
         className={styles.list}
-        aria-label="Daftar sertifikat"
+        aria-label="Certificates"
         role="list"
         ref={trackRef}
         tabIndex={certificates.length > 1 ? 0 : undefined}
@@ -254,62 +254,75 @@ export default function CertificateGallery({ certificates, children }) {
         onTouchEnd={finishSwipe}
         onTouchCancel={() => { touchStartRef.current = null; }}
       >
-        {certificates.map((certificate, index) => (
-          <li className={styles.record} key={certificate.id} data-motion-entrance={index}>
-            <motion.div
-              className={styles.recordInner}
-              whileHover={reduceMotion ? undefined : { y: -4 }}
-              transition={hoverTransition}
-            >
-              {certificate.thumbnail && (
-                <div className={styles.media}>
-                  <Image
-                    src={certificate.thumbnail.src}
-                    width={certificate.thumbnail.width}
-                    height={certificate.thumbnail.height}
-                    sizes="(max-width: 640px) 76vw, (max-width: 950px) 42vw, 430px"
-                    alt=""
-                  />
-                </div>
-              )}
-              <div className={styles.credential}>
-                <h3 className={styles.credentialTitle}><CertificateTitle title={certificate.title} /></h3>
-                <div className={styles.cardFooter}>
-                  <p className={styles.details}>
-                    {certificate.issuer && <span>{certificate.issuer}</span>}
-                    <CertificateDate date={certificate.date} />
-                  </p>
-                  <div className={styles.cardActions}>
-                    {hasDocument(certificate) && (
-                      <motion.button
-                        type="button"
-                        className={styles.action}
-                        aria-haspopup="dialog"
-                        aria-label={`Lihat sertifikat ${certificate.title}`}
-                        whileTap={press}
-                        transition={hoverTransition}
-                        onClick={(event) => openViewer(event, certificate.id)}
-                      >
-                        Lihat sertifikat
-                      </motion.button>
-                    )}
-                    {(certificate.verificationUrl || certificate.documentUrl) && (
-                      <a
-                        className={styles.action}
-                        href={certificate.verificationUrl || certificate.documentUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${certificate.verificationUrl ? "Verifikasi sertifikat" : "Buka dokumen asli"} ${certificate.title}`}
-                      >
-                        {certificate.verificationUrl ? "Verifikasi" : "Dokumen asli"}
-                      </a>
-                    )}
+        {certificates.map((certificate, index) => {
+          const sourceLabel = certificate.verificationUrl ? "Verify certificate" : "Open original document";
+
+          return (
+            <li className={styles.record} key={certificate.id} data-motion-entrance={index}>
+              <motion.div
+                className={styles.recordInner}
+                whileHover={reduceMotion ? undefined : { y: -4 }}
+                transition={hoverTransition}
+              >
+                {certificate.thumbnail && (
+                  <motion.button
+                    type="button"
+                    className={styles.media}
+                    aria-haspopup="dialog"
+                    aria-label={`View certificate ${certificate.title}`}
+                    whileTap={press}
+                    transition={hoverTransition}
+                    onClick={(event) => openViewer(event, certificate.id)}
+                  >
+                    <Image
+                      src={certificate.thumbnail.src}
+                      width={certificate.thumbnail.width}
+                      height={certificate.thumbnail.height}
+                      sizes="(max-width: 640px) 76vw, (max-width: 950px) 42vw, 430px"
+                      alt=""
+                    />
+                    <span className={styles.previewLabel} aria-hidden="true">View certificate <span>↗</span></span>
+                  </motion.button>
+                )}
+                <div className={styles.credential}>
+                  <h3 className={styles.credentialTitle}><CertificateTitle title={certificate.title} /></h3>
+                  <div className={styles.cardFooter}>
+                    <p className={styles.details}>
+                      {certificate.issuer && <span>{certificate.issuer}</span>}
+                      <CertificateDate date={certificate.date} />
+                    </p>
+                    <div className={styles.cardActions}>
+                      {certificate.documentUrl && !certificate.thumbnail && (
+                        <motion.button
+                          type="button"
+                          className={styles.action}
+                          aria-haspopup="dialog"
+                          aria-label={`View certificate ${certificate.title}`}
+                          whileTap={press}
+                          transition={hoverTransition}
+                          onClick={(event) => openViewer(event, certificate.id)}
+                        >
+                          View certificate
+                        </motion.button>
+                      )}
+                      {(certificate.verificationUrl || certificate.documentUrl) && (
+                        <a
+                          className={styles.action}
+                          href={certificate.verificationUrl || certificate.documentUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${sourceLabel} ${certificate.title}`}
+                        >
+                          {sourceLabel}
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            </motion.div>
-          </li>
-        ))}
+              </motion.div>
+            </li>
+          );
+        })}
       </ul>
 
       {viewableCertificates.length > 0 && (
@@ -337,7 +350,7 @@ export default function CertificateGallery({ certificates, children }) {
                   </p>
                 </div>
                 <button type="button" className={styles.control} ref={closeRef} onClick={closeViewer}>
-                  Tutup
+                  Close
                 </button>
               </div>
 
@@ -345,7 +358,7 @@ export default function CertificateGallery({ certificates, children }) {
                 <div className={styles.preview}>
                   {previewState !== "loaded" && (
                     <p className={styles.previewStatus} role="status">
-                      {previewState === "error" ? "Pratinjau gagal dimuat." : "Memuat pratinjau…"}
+                      {previewState === "error" ? "The preview could not be loaded." : "Loading preview…"}
                     </p>
                   )}
                   <Image
@@ -354,7 +367,7 @@ export default function CertificateGallery({ certificates, children }) {
                     width={activeCertificate.thumbnail.width}
                     height={activeCertificate.thumbnail.height}
                     sizes="(max-width: 800px) 90vw, 770px"
-                    alt={activeCertificate.thumbnail.alt || `Pratinjau ${activeCertificate.title}`}
+                    alt={activeCertificate.thumbnail.alt || `Preview of ${activeCertificate.title}`}
                     onLoad={() => setPreviewState("loaded")}
                     onError={() => setPreviewState("error")}
                     data-status={previewState}
@@ -371,7 +384,7 @@ export default function CertificateGallery({ certificates, children }) {
                       rel="noopener noreferrer"
                       data-viewer-link="documentUrl"
                     >
-                      Buka dokumen asli
+                      Open original document
                     </a>
                   )}
                   {activeCertificate.verificationUrl && (
@@ -381,23 +394,23 @@ export default function CertificateGallery({ certificates, children }) {
                       rel="noopener noreferrer"
                       data-viewer-link="verificationUrl"
                     >
-                      Verifikasi sertifikat
+                      Verify certificate
                     </a>
                   )}
                 </div>
               )}
 
               {viewableCertificates.length > 1 && (
-                <nav className={styles.viewerNav} aria-label="Navigasi sertifikat">
+                <nav className={styles.viewerNav} aria-label="Certificate navigation">
                   <button type="button" className={styles.control} onClick={() => moveViewer(-1)}>
-                    Sebelumnya
+                    Previous
                   </button>
                   <p className={styles.viewerPosition} aria-live="polite" aria-atomic="true">
                     <span className={styles.srOnly}>{activeCertificate.title}. </span>
-                    {activeIndex + 1} dari {viewableCertificates.length}
+                    {activeIndex + 1} of {viewableCertificates.length}
                   </p>
                   <button type="button" className={styles.control} onClick={() => moveViewer(1)}>
-                    Berikutnya
+                    Next
                   </button>
                 </nav>
               )}

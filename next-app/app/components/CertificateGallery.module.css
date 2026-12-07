@@ -84,19 +84,49 @@
   flex-direction: column;
   height: 100%;
   border-bottom: 1px solid var(--line);
+  transition: border-color var(--feedback) var(--ease-out);
 }
 
-.recordInner:focus-within {
-  border-bottom-color: var(--accent);
+.recordInner:is(:hover, :focus-within) {
+  border-color: var(--link-rule);
 }
 
 .media {
   position: relative;
+  display: block;
+  width: 100%;
   aspect-ratio: 1.72;
-  padding: clamp(0.55rem, 1.3vw, 0.9rem);
+  padding: clamp(0.55rem, 1.3vw, 0.9rem) clamp(0.55rem, 1.3vw, 0.9rem) 2.6rem;
   overflow: hidden;
+  border: 0;
   border-block-end: 1px solid var(--line);
-  background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 78%, var(--line));
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.media:focus-visible {
+  outline-offset: -3px;
+}
+
+.previewLabel {
+  position: absolute;
+  inset: auto 0.8rem 0.43rem auto;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.75rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.previewLabel span {
+  color: var(--accent);
+  transition: transform 220ms var(--ease-out);
+}
+
+.media:is(:hover, :focus-visible) .previewLabel span {
+  transform: translate(2px, -2px);
 }
 
 .media img {
@@ -112,7 +142,7 @@
   flex-direction: column;
   gap: 0.5rem;
   min-width: 0;
-  padding: 0.95rem 0.25rem 0.35rem;
+  padding: 0.95rem 0 0.35rem;
 }
 
 .credentialTitle {
@@ -308,6 +338,15 @@
 
 .preview img[data-status]:not([data-status="loaded"]) {
   visibility: hidden;
+}
+
+.preview img[data-status="loaded"] {
+  animation: preview-reveal 220ms var(--ease-out) both;
+}
+
+@keyframes preview-reveal {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
 }
 
 .preview img {

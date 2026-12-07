@@ -3,19 +3,19 @@ export const profile = {
   nickname: "Izar",
   monogram: "NA",
   portfolioYear: 2026,
-  introduction: "Fokus saya pada analisis data dan pengembangan web. Di kampus, saya juga aktif di Inkubator IT dan HMIF ITB.",
+  introduction: "My interests are data analysis and web development. On campus, I help coordinate staff at Inkubator IT and support fundraising at HMIF ITB.",
   about: [
-    "Saya menempuh studi Sistem dan Teknologi Informasi di Institut Teknologi Bandung, dengan fokus pada analisis data dan pengembangan web. Untuk mendalami analisis data di luar perkuliahan, saya menyelesaikan IBM Data Analyst Professional Certificate dan Foundations of Data Science dari Google.",
-    "Di luar kelas, saya berperan sebagai HR & Development Officer di Inkubator IT. Pengalaman organisasi saya juga mencakup sponsorship di ARKAVIDIA 11.0 dan penggalangan dana di Himpunan Mahasiswa Informatika ITB (HMIF ITB).",
+    "For a university assignment, I used BPMN to map a café’s ordering and stock-tracking processes. I also configured QR-code ordering and a point-of-sale system in Odoo. To build my data analysis skills, I completed the IBM Data Analyst Professional Certificate and Google’s Foundations of Data Science course.",
+    "For WISOKTO, I coordinated communication between graduating students and the organizing committee. I’ve also helped contact prospective sponsors for ARKAVIDIA 11.0.",
   ],
   education: [
     {
       institution: "Institut Teknologi Bandung",
-      program: "Sistem dan Teknologi Informasi",
+      program: "Information Systems and Technology",
       from: "2025",
       to: "2029",
       estimatedGraduation: true,
-      gpa: "3,64/4,00",
+      gpa: "3.64 / 4.00",
     },
     {
       institution: "SMA Negeri 1 Surakarta",
@@ -25,8 +25,8 @@ export const profile = {
   ],
   skills: [
     {
-      label: "Bahasa pemrograman",
-      description: "Dasar pemrograman dan kueri basis data dalam perkuliahan.",
+      label: "Programming and databases",
+      description: "I use Python, C, and Java for programming exercises and SQL to query databases.",
       tools: [
         { name: "Python", icon: "python" },
         { name: "SQL", icon: "sql" },
@@ -35,28 +35,32 @@ export const profile = {
       ],
     },
     {
-      label: "Pengembangan web",
-      description: "Teknologi yang saya gunakan untuk membangun antarmuka dan situs ini.",
+      label: "Web development",
+      description: "This portfolio uses React and Next.js. Its source code is on GitHub.",
       tools: [
         { name: "HTML", icon: "html" },
         { name: "CSS", icon: "css" },
         { name: "JavaScript", icon: "javascript" },
         { name: "React", icon: "react" },
         { name: "Next.js", icon: "nextjs" },
+        { name: "GitHub", icon: "github" },
       ],
     },
     {
-      label: "Data dan perangkat kerja",
-      description: "Perangkat untuk mengolah dan memvisualisasikan data, mengelola kode, dan mengonfigurasi ERP dalam tugas kuliah.",
+      label: "Data analysis and ERP",
+      description: "I use Excel, Jupyter Notebooks, and Tableau to work with data. I configured Odoo ERP for a university assignment.",
       tools: [
         { name: "Microsoft Excel", icon: "excel" },
         { name: "Jupyter Notebooks", icon: "jupyter" },
         { name: "Tableau", icon: "tableau" },
-        { name: "GitHub", icon: "github" },
         { name: "Odoo ERP", icon: "odoo", iconWidth: 54 },
       ],
     },
   ],
+  languages: {
+    Indonesian: "native",
+    English: "fluent",
+  },
   experience: [
     {
       organization: "Inkubator IT",
@@ -66,7 +70,7 @@ export const profile = {
           title: "HR & Development Officer",
           start: "2026-11",
           highlights: [
-            "Mendukung operasional HR dan koordinasi staf dalam kegiatan internal organisasi.",
+            "Help run day-to-day HR activities and coordinate staff for internal events.",
           ],
         },
         {
@@ -74,7 +78,8 @@ export const profile = {
           start: "2026-09",
           end: "2026-10",
           highlights: [
-            "Melakukan penilaian associate serta menghubungi staf untuk mengumpulkan dan memperbarui informasi di basis data internal.",
+            "Assessed associates.",
+            "Contacted staff to collect information and update the internal database.",
           ],
         },
       ],
@@ -86,7 +91,7 @@ export const profile = {
           title: "Sponsorship Staff",
           start: "2026-10",
           highlights: [
-            "Membantu tim sponsorship menghubungi calon sponsor dan berkomunikasi dengan mitra.",
+            "Help contact prospective sponsors and communicate with event partners.",
           ],
         },
       ],
@@ -94,13 +99,13 @@ export const profile = {
     {
       organization: "HMIF ITB",
       division: "Himpunan Mahasiswa Informatika ITB",
-      description: "Mewadahi mahasiswa Teknik Informatika serta Sistem dan Teknologi Informasi ITB.",
+      description: "ITB’s student association for Informatics and Information Systems and Technology.",
       roles: [
         {
           title: "Capital Catalyst Intern",
           start: "2026-09",
           highlights: [
-            "Berkontribusi pada penggalangan dana dan inisiatif bisnis untuk mendukung keberlanjutan finansial organisasi.",
+            "Support fundraising and business initiatives for the association.",
           ],
         },
         {
@@ -108,7 +113,7 @@ export const profile = {
           start: "2026-10",
           end: "2026-11",
           highlights: [
-            "Mengoordinasikan komunikasi antara wisudawan dan panitia selama persiapan dan pelaksanaan kegiatan.",
+            "Coordinated communication between graduating students and the organizing committee before and during the event.",
           ],
         },
       ],
@@ -118,10 +123,10 @@ export const profile = {
       roles: [
         {
           title: "Product Management Explorer",
-          type: "Pelatihan",
+          type: "Training",
           start: "2026-06",
           highlights: [
-            "Mengikuti pelatihan product management yang membahas siklus pengembangan produk, validasi pasar, dan kerangka kerja inti.",
+            "Study the product development cycle, ways to validate market demand, and product management frameworks.",
           ],
         },
       ],
@@ -134,8 +139,7 @@ export const profile = {
           start: "2025-11",
           end: "2026-01",
           highlights: [
-            "Menjalin komunikasi dengan mitra eksternal.",
-            "Menegosiasikan dukungan sponsorship untuk kegiatan.",
+            "Worked with external partners and negotiated sponsorship support for EXPO TOGA.",
           ],
         },
       ],

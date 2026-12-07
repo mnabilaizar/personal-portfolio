@@ -24,7 +24,7 @@ export default function ContentEntrance() {
     function start() {
       const lenis = new Lenis({
         autoRaf: false,
-        lerp: 0.18,
+        lerp: 0.23,
         syncTouch: false,
         stopInertiaOnNavigate: true,
       });
@@ -53,17 +53,17 @@ export default function ContentEntrance() {
 
           ScrollTrigger.create({
             trigger: heading,
-            start: "top 93%",
+            start: "top 92%",
             once: true,
             onEnter: scope.add(null, () => {
               played.add(heading);
               if (heading.closest("section")?.matches(":focus-visible")) return;
 
-              gsap.fromTo(heading.querySelectorAll("[data-word]"), { opacity: 0.3, y: 10 }, {
+              gsap.fromTo(heading.querySelectorAll("[data-word]"), { opacity: 0.78, y: 5 }, {
                 opacity: 1,
                 y: 0,
-                duration: 0.46,
-                stagger: 0.075,
+                duration: 0.3,
+                stagger: 0.045,
                 ease: "power3.out",
                 clearProps: "opacity,transform",
               });
@@ -78,10 +78,10 @@ export default function ContentEntrance() {
         played.add(item);
         if (item.matches(":focus-within") || item.closest("section")?.matches(":focus-visible")) return;
 
-        const stagger = Number(item.dataset.motionEntrance || 0) % 3;
-        const controls = animate(item, { opacity: [0.38, 1], transform: ["translateY(14px)", "none"] }, {
-          duration: 0.42,
-          delay: stagger * 0.055,
+        const stagger = (Number(item.dataset.motionEntrance) % 3) || 0;
+        const controls = animate(item, { opacity: [0.78, 1], transform: ["translateY(6px)", "none"] }, {
+          duration: 0.32,
+          delay: stagger * 0.04,
           ease: [0.22, 1, 0.36, 1],
         });
         running.set(item, controls);

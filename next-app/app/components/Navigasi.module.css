@@ -84,7 +84,7 @@
     min-block-size: 2.75rem;
     padding: 0.5rem 0.72rem;
     border: 1px solid var(--line);
-    border-radius: 0.35rem;
+    border-radius: var(--radius-sm);
     color: var(--ink);
     background: var(--paper);
     font: inherit;
@@ -170,6 +170,10 @@
     padding-inline: 0.75rem;
     color: var(--ink);
     font-size: 1rem;
+  }
+
+  .tautan a[aria-current="location"] {
+    background: var(--canvas);
   }
 
   .tautan a::after {

@@ -51,7 +51,7 @@ function SocialLinks({ contacts, label, secondary = false }) {
           <a href={url} className={secondary && label === "Instagram" ? styles.secondaryContact : undefined}>
             <Image src={icon} alt="" width={20} height={20} unoptimized />
             <span>{label}</span>
-            {secondary && <span className={styles.linkArrow} aria-hidden="true">↗</span>}
+            {secondary && <span className="link-arrow" data-direction="external" aria-hidden="true" />}
           </a>
         </li>
       ))}
@@ -67,7 +67,7 @@ function HeroPhoto() {
         alt="Muhammad Nabil Aizar Ramadhan wearing sunglasses"
         className={styles.heroPhoto}
         fill
-        sizes="(max-width: 700px) 100vw, (max-width: 1536px) 77vw, 1184px"
+        sizes="(max-width: 700px) 90vw, (max-width: 1280px) 43vw, 526px"
         loading="eager"
         fetchPriority="high"
       />
@@ -121,22 +121,20 @@ export default function Home() {
         <ContentEntrance />
         <section id="home" aria-labelledby="home-title" tabIndex={-1} className={styles.hero}>
           <div className={`${styles.container} ${styles.heroInner}`}>
-            <div className={styles.heroIdentity}>
+            <div className={styles.heroCopy}>
               <h1 id="home-title">
                 <span>{first} {middle}</span>{" "}<span>{rest.join(" ")}</span>
               </h1>
               <p className={styles.heroEducation}>Undergraduate student in {program} at ITB</p>
-            </div>
-            <HeroPhoto />
-            <div className={styles.heroDetails}>
               <p className={styles.heroSummary}>{profile.introduction}</p>
               <div className={styles.heroActions}>
                 <a className={styles.primaryAction} href="#kontak">
-                  Get in touch <span className={styles.linkArrow} aria-hidden="true">↘</span>
+                  Get in touch <span className="link-arrow" data-direction="down" aria-hidden="true" />
                 </a>
                 <SocialLinks contacts={profile.contacts.filter(({ label }) => label !== "Instagram")} label="Professional profiles" />
               </div>
             </div>
+            <HeroPhoto />
           </div>
           <nav id="profile-overview" className={`${styles.container} ${styles.overview}`} aria-label="Profile overview">
             <ul role="list">
@@ -144,18 +142,21 @@ export default function Home() {
                 <a href="#education">
                   <strong>Education</strong>
                   <span>ITB · Expected graduation {graduationYear}</span>
+                  <span className="link-arrow" data-direction="down" aria-hidden="true" />
                 </a>
               </li>
               <li>
                 <a href="#pengalaman">
                   <strong>Campus experience</strong>
                   <span>HR, sponsorship, and fundraising</span>
+                  <span className="link-arrow" data-direction="down" aria-hidden="true" />
                 </a>
               </li>
               <li>
                 <a href="#sertifikat">
                   <strong>Certifications</strong>
                   <span>IBM and Google credentials</span>
+                  <span className="link-arrow" data-direction="down" aria-hidden="true" />
                 </a>
               </li>
             </ul>
@@ -163,7 +164,7 @@ export default function Home() {
         </section>
 
         <div className={styles.container}>
-          <section id="tentang" aria-labelledby="about-title" tabIndex={-1} className={`${styles.section} ${styles.editorialSection}`}>
+          <section id="tentang" aria-labelledby="about-title" tabIndex={-1} className={styles.section}>
             <SectionHeading id="about-title">About me</SectionHeading>
             <div className={styles.aboutGrid}>
               <div className={styles.aboutCopy}>
@@ -267,7 +268,7 @@ export default function Home() {
             <div>
               <p className={styles.personalSummary}>I spend my free time hiking and listening to music.</p>
               <Link href="/tentang-saya" className={styles.textLink}>
-                More about my interests <span className={styles.linkArrow} aria-hidden="true">↗</span>
+                More about my interests <span className="link-arrow" aria-hidden="true" />
               </Link>
             </div>
           </section>
@@ -281,7 +282,7 @@ export default function Home() {
 
       <footer className={`${styles.container} ${styles.footer}`}>
         <p>{profile.name} · {profile.portfolioYear}</p>
-        <a className={styles.textLink} href="#home">Back to top <span className={styles.linkArrow} aria-hidden="true">↑</span></a>
+        <a className={styles.textLink} href="#home">Back to top <span className="link-arrow" data-direction="up" aria-hidden="true" /></a>
       </footer>
     </>
   );

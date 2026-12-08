@@ -278,10 +278,12 @@ export default function CertificateGallery({ certificates, children }) {
                       src={certificate.thumbnail.src}
                       width={certificate.thumbnail.width}
                       height={certificate.thumbnail.height}
-                      sizes="(max-width: 640px) 76vw, (max-width: 950px) 42vw, 430px"
+                      sizes="(max-width: 640px) 76vw, (max-width: 950px) 40vw, 374px"
                       alt=""
                     />
-                    <span className={styles.previewLabel} aria-hidden="true">View certificate <span>↗</span></span>
+                    <span className={styles.previewLabel} aria-hidden="true">
+                      View certificate <span className="link-arrow" data-direction="external" />
+                    </span>
                   </motion.button>
                 )}
                 <div className={styles.credential}>

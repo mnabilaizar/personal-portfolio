@@ -31,9 +31,9 @@
   height: 2.75rem;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--link-rule);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: transparent;
+  background: var(--paper);
   color: var(--ink);
   cursor: pointer;
   transition: color var(--feedback) var(--ease-out), background-color var(--feedback) var(--ease-out);
@@ -61,10 +61,10 @@
   position: relative;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 36.5%;
+  grid-auto-columns: 34%;
   gap: clamp(0.9rem, 2vw, 1.4rem);
   margin: 0;
-  padding: 0 0 0.65rem;
+  padding: 0.25rem 0 0.75rem;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scroll-snap-type: x mandatory;
@@ -75,7 +75,7 @@
 
 .record {
   min-width: 0;
-  padding-top: 0.35rem;
+  padding-top: 0.15rem;
   scroll-snap-align: start;
 }
 
@@ -83,7 +83,9 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  border-bottom: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-media);
+  background: var(--paper);
   transition: border-color var(--feedback) var(--ease-out);
 }
 
@@ -99,8 +101,9 @@
   padding: clamp(0.55rem, 1.3vw, 0.9rem) clamp(0.55rem, 1.3vw, 0.9rem) 2.6rem;
   overflow: hidden;
   border: 0;
+  border-radius: calc(var(--radius-media) - 1px) calc(var(--radius-media) - 1px) 0 0;
   border-block-end: 1px solid var(--line);
-  background: color-mix(in srgb, var(--paper) 78%, var(--line));
+  background: color-mix(in srgb, var(--paper) 68%, var(--line));
   color: var(--ink);
   cursor: pointer;
 }
@@ -120,13 +123,8 @@
   font-size: 0.8rem;
 }
 
-.previewLabel span {
+.previewLabel :global(.link-arrow) {
   color: var(--accent);
-  transition: transform 220ms var(--ease-out);
-}
-
-.media:is(:hover, :focus-visible) .previewLabel span {
-  transform: translate(2px, -2px);
 }
 
 .media img {
@@ -142,7 +140,7 @@
   flex-direction: column;
   gap: 0.5rem;
   min-width: 0;
-  padding: 0.95rem 0 0.35rem;
+  padding: 1rem clamp(0.8rem, 1.45vw, 1.2rem) 0.35rem;
 }
 
 .credentialTitle {
@@ -221,7 +219,7 @@
   min-height: 2.75rem;
   padding: 0.48rem 0.85rem;
   border: 1px solid var(--line);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   background: var(--paper);
   color: var(--ink);
   font: inherit;
@@ -247,7 +245,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--line);
-  border-radius: 0.4rem;
+  border-radius: var(--radius-media);
   background: var(--paper);
   color: var(--ink);
   box-shadow: 0 1rem 4rem rgb(0 0 0 / 36%);

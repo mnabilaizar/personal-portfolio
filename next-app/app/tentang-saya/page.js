@@ -17,13 +17,14 @@ export const metadata = {
 export default function PersonalPage() {
   return (
     <>
+      <a className="skip-link" href="#personal-main">Skip to content</a>
       <header className={`${styles.container} ${styles.personalNav}`}>
         <Link className="brand-mark" href="/" aria-label={`${profile.nickname}, home`}>
           {profile.nickname}
         </Link>
-        <Link className={styles.textLink} href="/#tentang">Back to profile</Link>
+        <Link className={styles.textLink} href="/#personal">Back to profile</Link>
       </header>
-      <main className={`${styles.container} ${styles.personalMain}`}>
+      <main id="personal-main" tabIndex={-1} className={`${styles.container} ${styles.personalMain}`}>
         <h1 className={styles.sectionTitle}>Outside class</h1>
         <div className={styles.personalGrid}>
           <div className={styles.personalCopy}>
@@ -45,7 +46,7 @@ export default function PersonalPage() {
                 src="/portrait/pendakian.webp"
                 alt="Izar sitting on a rock overlooking the hills during a hike"
                 fill
-                sizes="(max-width: 740px) 90vw, 44vw"
+                sizes="(max-width: 700px) 90vw, (max-width: 1280px) 48vw, 620px"
               />
             </div>
           </figure>

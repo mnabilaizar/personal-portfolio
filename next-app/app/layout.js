@@ -1,7 +1,22 @@
+import localFont from "next/font/local";
 import { profile } from "./data/profile";
 import { siteUrl } from "./data/site";
 import "lenis/dist/lenis.css";
 import "./globals.css";
+
+const plexSans = localFont({
+  src: "./fonts/ibm-plex-sans-latin.woff2",
+  variable: "--font-body",
+  weight: "400 700",
+  display: "swap",
+});
+
+const sourceSerif = localFont({
+  src: "./fonts/source-serif-4-latin.woff2",
+  variable: "--font-heading",
+  weight: "500",
+  display: "swap",
+});
 
 const title = `${profile.name} | Portfolio`;
 const description =
@@ -34,11 +49,11 @@ export const metadata = {
   },
 };
 
-export const viewport = { themeColor: "#17191c" };
+export const viewport = { themeColor: "#171b20" };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${plexSans.variable} ${sourceSerif.variable}`}>
       <body>{children}</body>
     </html>
   );

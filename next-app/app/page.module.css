@@ -6,42 +6,51 @@
 .hero {
   position: relative;
   isolation: isolate;
+  overflow: clip;
   border-bottom: 1px solid var(--line);
 }
 
 .heroBackdrop {
   position: absolute;
   z-index: -1;
-  inset: 16% 0 11%;
+  inset: 18% 0 auto;
   display: grid;
-  align-items: center;
-  justify-items: end;
-  overflow: clip;
-  padding-inline: var(--gutter);
-  background: linear-gradient(90deg, transparent 35%, var(--hero-field) 100%);
-  color: var(--display-ink);
-  font-size: clamp(11rem, 26vw, 27rem);
+  justify-content: center;
+  color: transparent;
+  font-size: clamp(5.25rem, 15.4vw, 17rem);
   font-weight: 700;
-  line-height: 0.88;
+  line-height: 0.9;
   letter-spacing: -0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--accent) 36%, var(--canvas));
   pointer-events: none;
   user-select: none;
 }
 
 .heroInner {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(1.2rem, 3vw, 3rem);
-  padding-block: clamp(2.35rem, 4.5vw, 4.4rem);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: end;
+  align-items: end;
+  gap: clamp(0.75rem, 1.65vw, 1.5rem) 0.5rem;
+  min-height: max(37rem, calc(100svh - var(--header-height)));
+  padding-block: 3rem clamp(1.5rem, 4.6vh, 2.9rem);
+}
+
+.heroCopy {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / -1;
+  width: fit-content;
+  max-width: 100%;
 }
 
 .heroCopy h1 {
   width: fit-content;
-  font-size: clamp(2.5rem, 6.1vw, 5.45rem);
+  font-size: clamp(2.3rem, 4.2vw, 4.15rem);
   font-weight: 700;
-  line-height: 0.91;
+  line-height: 0.93;
   letter-spacing: -0.04em;
   text-transform: uppercase;
 }
@@ -57,7 +66,7 @@
 
 .heroEducation {
   max-width: 32ch;
-  margin-top: clamp(1.15rem, 2.2vw, 1.85rem);
+  margin-top: clamp(0.8rem, 1.45vw, 1.25rem);
   color: var(--muted);
   font-size: clamp(1rem, 1.5vw, 1.22rem);
   font-weight: 500;
@@ -69,7 +78,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.3rem 1rem;
-  margin-top: 1.5rem;
+  margin-top: 0.85rem;
 }
 
 .heroActions .contactLinks {
@@ -82,44 +91,38 @@
 }
 
 .heroVisual {
-  width: min(100%, 29.375rem);
-  justify-self: center;
+  position: absolute;
+  inset-block: clamp(0.65rem, 2.8vh, 2rem) -2.5rem;
+  left: 55%;
+  width: min(60vw, 51rem);
+  translate: -50% 0;
+  pointer-events: none;
 }
 
-.portraitFrame {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--link-rule);
-  border-radius: var(--radius-media);
-  background: var(--paper);
-  aspect-ratio: 1160 / 1343;
+.portraitTrack,
+.portraitPlate,
+.alternatePhoto {
+  position: absolute;
+  inset: 0;
+}
+
+.portraitTrack {
+  mask-image:
+    linear-gradient(90deg, transparent, #000 18%, #000 84%, transparent),
+    linear-gradient(180deg, transparent, #000 9%),
+    radial-gradient(ellipse 65% 52% at -10% 87%, transparent 28%, #000 97%);
+  mask-composite: intersect;
 }
 
 .heroPhoto {
   object-fit: cover;
-}
-
-.alternatePhoto {
-  opacity: 0;
-  object-position: center 49%;
-  transition: opacity 260ms var(--ease-out);
-}
-
-.alternatePhoto[data-active="true"] {
-  opacity: 1;
-}
-
-.portraitControls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 0.65rem;
-  margin-top: 0.85rem;
+  object-position: center 25%;
 }
 
 .portraitSwitch,
 .scrollCue {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
@@ -131,6 +134,7 @@
 }
 
 .portraitSwitch {
+  justify-self: start;
   padding: 0.45rem 0.8rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -168,7 +172,17 @@
 }
 
 .scrollCue {
-  color: var(--muted);
+  justify-self: end;
+  color: var(--ink);
+}
+
+.scrollCue::before {
+  position: absolute;
+  inset: auto 0.4rem calc(100% + 0.3rem) auto;
+  width: 1px;
+  height: clamp(2rem, 8vh, 5.25rem);
+  background: var(--link-rule);
+  content: "";
 }
 
 .scrollCue :global(.link-arrow) {
@@ -211,74 +225,78 @@
 }
 
 .hero:focus-visible,
+.about:focus-visible,
 .section:focus-visible {
   outline: none;
 }
 
 .hero:focus-visible h1,
+.about:focus-visible h2,
 .section:focus-visible h2 {
   outline: 2px solid var(--accent);
   outline-offset: 6px;
 }
 
-.aboutGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(2rem, 5.3vw, 5rem);
+.about {
+  padding-block: var(--space-section);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
 }
 
-.aboutIntro {
+.about .sectionTitle {
+  margin-bottom: clamp(1.65rem, 3.3vw, 3rem);
+}
+
+.aboutGrid {
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(1rem, 2.5vw, 2rem);
-  color: var(--muted);
-  font-size: clamp(1rem, 1.45vw, 1.18rem);
+  grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.32fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.5rem, 3.2vw, 3.35rem);
+}
+
+.aboutLead {
+  max-width: 25ch;
+  color: var(--ink);
+  font-size: clamp(1.22rem, 2.1vw, 1.72rem);
+  font-weight: 500;
+  line-height: 1.35;
   text-wrap: pretty;
 }
 
 .aboutPhoto {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-media);
-  background: var(--paper);
-  aspect-ratio: 0.88;
+  background: var(--canvas);
+  aspect-ratio: 4 / 5;
 }
 
 .aboutPhoto img {
   object-fit: cover;
-  object-position: center 60%;
+  object-position: center 65%;
 }
 
 .currentProject {
-  margin-top: clamp(1.5rem, 3vw, 2.65rem);
-  padding: clamp(1.1rem, 2.9vw, 1.8rem);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-media);
-  background: var(--hero-field);
-}
-
-.currentProject h3 {
-  margin-bottom: 0.65rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-  font-weight: 550;
+  margin-top: clamp(1.7rem, 3.3vw, 3rem);
+  padding-top: clamp(1.15rem, 2.2vw, 1.9rem);
+  border-top: 1px solid var(--link-rule);
 }
 
 .projectHeading {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.35rem 1rem;
+  align-items: baseline;
+  gap: 0.25rem 0.65rem;
+  font-size: clamp(2rem, 3.4vw, 3.15rem);
+  font-weight: 650;
+  line-height: 1.03;
+  letter-spacing: -0.04em;
 }
 
-.projectHeading h4 {
-  font-size: clamp(1.8rem, 3.25vw, 2.6rem);
-  font-weight: 650;
-  line-height: 1;
-  letter-spacing: -0.035em;
+.projectHeading span {
+  color: var(--muted);
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  letter-spacing: 0;
+  white-space: nowrap;
 }
 
 .projectStatus {
@@ -300,28 +318,23 @@
 }
 
 .projectRole {
-  margin-top: 0.6rem;
+  margin-top: 0.8rem;
   color: var(--ink);
   font-weight: 550;
 }
 
 .projectDescription {
-  max-width: 58ch;
-  margin-top: 0.45rem;
+  max-width: 44ch;
+  margin-top: 0.8rem;
   color: var(--muted);
 }
 
-.educationPanel {
-  padding-inline-start: clamp(1.35rem, 3.4vw, 2.75rem);
-  border-inline-start: 1px solid var(--line);
-}
-
 .educationPanel .detailHeading {
-  margin-bottom: var(--space-heading);
-  font-size: clamp(1.6rem, 2.8vw, 2.25rem);
+  margin-bottom: 1.3rem;
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem);
   font-weight: 650;
   line-height: 1.1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
 }
 
 .detailHeading {
@@ -342,44 +355,64 @@
 }
 
 .educationRow {
-  display: grid;
-  gap: 0.4rem;
-  padding-block: 0.95rem;
-  border-top: 1px solid var(--line);
+  position: relative;
+  padding: 0 0 1.65rem 1.25rem;
+  border-inline-start: 1px solid var(--line);
+}
+
+.educationRow::before {
+  position: absolute;
+  inset: 0.5rem auto auto -0.25rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--paper);
+  content: "";
+}
+
+.educationRow:first-child::before {
+  background: var(--accent);
 }
 
 .educationRow:last-child {
   padding-bottom: 0;
+  border-color: transparent;
 }
 
 .educationRow h4,
 .experienceRole h4 {
-  font-size: 1.07rem;
   font-weight: 600;
+}
+
+.educationRow h4 {
+  margin: 0.28rem 0 0.2rem;
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  line-height: 1.24;
+}
+
+.experienceRole h4 {
+  font-size: 1.07rem;
 }
 
 .educationRow p {
   color: var(--muted);
 }
 
+.educationRow .educationPeriod,
+.educationMeta .gpa {
+  color: var(--accent);
+  font-weight: 550;
+}
+
+.educationPeriod,
 .educationMeta {
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 
-.educationMeta span {
-  margin-inline-start: 0.45rem;
-}
-
-.educationMeta span::before {
-  margin-inline-end: 0.45rem;
-  content: "·" / "";
-}
-
-.educationMeta .gpa {
-  margin-top: 0.25rem;
-  color: var(--accent);
-  font-weight: 550;
+.educationMeta {
+  margin-top: 0.55rem;
 }
 
 .skillGroups {
@@ -740,9 +773,33 @@
   background: var(--accent-hover);
 }
 
+@media (max-width: 1100px) {
+  .heroVisual {
+    left: 57%;
+    width: 72vw;
+  }
+
+  .portraitTrack {
+    mask-image:
+      linear-gradient(90deg, transparent, #000 30%, #000 80%, transparent),
+      linear-gradient(180deg, transparent, #000 9%),
+      radial-gradient(ellipse 65% 52% at -10% 87%, transparent 28%, #000 97%);
+  }
+}
+
 @media (max-width: 960px) {
   .editorialSection {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aboutGrid {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  }
+
+  .educationPanel {
+    grid-column: 2;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line);
   }
 }
 
@@ -753,46 +810,65 @@
 }
 
 @media (max-width: 700px) {
-  .aboutGrid,
+  .hero {
+    --hero-image-height: clamp(23rem, 119vw, 38rem);
+  }
+
+  .heroInner {
+    gap: 0.65rem 0.35rem;
+    min-height: calc(100svh - var(--header-height));
+    padding-block: calc(var(--hero-image-height) - clamp(3.25rem, 14vw, 5.5rem)) 1.35rem;
+  }
+
+  .heroCopy h1 {
+    font-size: clamp(2rem, 9.5vw, 3.75rem);
+  }
+
+  .heroVisual {
+    inset-block: 0.35rem auto;
+    left: 50%;
+    width: min(115vw, 40rem);
+    height: calc(var(--hero-image-height) + 1.55rem);
+  }
+
+  .portraitTrack {
+    mask-image:
+      linear-gradient(90deg, transparent, #000 17%, #000 83%, transparent),
+      linear-gradient(180deg, transparent, #000 8%, #000 60%, transparent 91%);
+  }
+
+  .heroBackdrop {
+    inset-block-start: 10%;
+    font-size: max(5.25rem, 24vw);
+  }
+
+  .scrollCue::before {
+    content: none;
+  }
+
   .personalGrid,
   .experienceEntry {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+@media (max-width: 560px) {
+  .aboutGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aboutPhoto {
+    max-width: 20rem;
+    width: 100%;
+    aspect-ratio: 1 / 1.04;
+  }
 
   .educationPanel {
-    padding: 1.65rem 0 0;
-    border-inline-start: 0;
-    border-top: 1px solid var(--line);
+    grid-column: 1;
   }
 }
 
 @media (max-width: 640px) {
-  .heroInner {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 1.45rem;
-  }
-
-  .heroCopy h1 {
-    font-size: clamp(2.2rem, 10.8vw, 4.2rem);
-  }
-
-  .heroBackdrop {
-    inset-block: 45% 13%;
-    padding-inline: 0;
-    background: var(--hero-field);
-    font-size: clamp(9rem, 35vw, 15rem);
-  }
-
-  .heroVisual {
-    width: min(100%, 27rem);
-    justify-self: start;
-  }
-
-  .aboutIntro {
-    grid-template-columns: 5.25rem minmax(0, 1fr);
-    align-items: start;
-  }
-
   .skillGroups {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -805,18 +881,4 @@
   .technologyList {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .heroCopy h1 span {
-    animation: name-in 440ms var(--ease-out) both;
-  }
-
-  .heroCopy h1 span:nth-child(2) { animation-delay: 42ms; }
-  .heroCopy h1 span:nth-child(3) { animation-delay: 84ms; }
-}
-
-@keyframes name-in {
-  from { opacity: 0.72; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
 }

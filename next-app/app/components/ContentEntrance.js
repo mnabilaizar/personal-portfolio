@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { inView } from "motion";
 import { animate } from "motion/mini";
+import { reducedMotionQuery } from "./useReducedMotionPreference";
 
 export default function ContentEntrance({ rootId = "portfolio-main" }) {
   const revealed = useRef(new WeakSet());
@@ -15,7 +16,7 @@ export default function ContentEntrance({ rootId = "portfolio-main" }) {
     const main = document.getElementById(rootId);
     if (!main) return;
 
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const preference = window.matchMedia(reducedMotionQuery);
     const played = revealed.current;
 
     gsap.registerPlugin(ScrollTrigger);
@@ -46,19 +47,50 @@ export default function ContentEntrance({ rootId = "portfolio-main" }) {
       document.addEventListener("click", settleBeforeAnchor);
       main.addEventListener("portfolio:dialog-opening", settleBeforeDialog);
 
-      const words = gsap.context((scope) => {
+      const scrollMotion = gsap.context((scope) => {
+        const hero = main.querySelector("#home");
+        if (hero) {
+          const type = hero.querySelector("[data-hero-type]");
+          const track = hero.querySelector("[data-hero-track]");
+          const portrait = hero.querySelector("[data-hero-reveal]");
+
+          if (!played.has(hero)) {
+            played.add(hero);
+            gsap.timeline({ defaults: { ease: "power3.out" } })
+              .fromTo(portrait, { opacity: 0.58, clipPath: "inset(0 8% 0 8%)" }, {
+                opacity: 1, clipPath: "inset(0 0% 0 0%)", duration: 0.66, clearProps: "opacity,clipPath",
+              })
+              .fromTo(hero.querySelectorAll("[data-hero-line]"), { opacity: 0.62, y: 14 }, {
+                opacity: 1, y: 0, duration: 0.46, stagger: 0.06, clearProps: "opacity,transform",
+              }, 0.07);
+          }
+
+          gsap.timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: {
+              trigger: hero,
+              start: 0,
+              end: () => `+=${Math.min(hero.offsetHeight * 0.49, 410)}`,
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          })
+            .to(type, { x: () => -Math.min(hero.clientWidth * 0.12, 120) }, 0)
+            .to(track, { y: -24 }, 0);
+        }
+
         for (const heading of main.querySelectorAll("[data-word-heading]")) {
           if (played.has(heading)) continue;
 
           ScrollTrigger.create({
             trigger: heading,
-            start: "top 92%",
+            start: "top 86%",
             once: true,
             onEnter: scope.add(null, () => {
               played.add(heading);
               if (heading.closest("section")?.matches(":focus-visible")) return;
 
-              gsap.fromTo(heading.querySelectorAll("[data-word]"), { opacity: 0.68, y: 9 }, {
+              gsap.fromTo(heading.querySelectorAll("[data-word]"), { opacity: 0.64, y: 11 }, {
                 opacity: 1,
                 y: 0,
                 duration: 0.42,
@@ -69,6 +101,29 @@ export default function ContentEntrance({ rootId = "portfolio-main" }) {
             }),
           });
         }
+
+        main.querySelectorAll("[data-about-entrance]").forEach((item, index) => {
+          if (played.has(item)) return;
+
+          ScrollTrigger.create({
+            trigger: item,
+            start: "top 91%",
+            once: true,
+            onEnter: scope.add(null, () => {
+              played.add(item);
+              if (item.matches(":focus-within")) return;
+
+              gsap.fromTo(item, { opacity: 0.65, y: 18 }, {
+                opacity: 1,
+                y: 0,
+                delay: 0.16 + index * 0.09,
+                duration: 0.5,
+                ease: "power3.out",
+                clearProps: "opacity,transform",
+              });
+            }),
+          });
+        });
       }, main);
 
       const running = new Map();
@@ -77,10 +132,9 @@ export default function ContentEntrance({ rootId = "portfolio-main" }) {
         played.add(item);
         if (item.matches(":focus-within") || item.closest("section")?.matches(":focus-visible")) return;
 
-        const hero = item.dataset.motionEntrance === "hero";
         const stagger = (Number(item.dataset.motionEntrance) % 3) || 0;
         const controls = animate(item, { opacity: [0.74, 1], transform: ["translateY(10px)", "translateY(0)"] }, {
-          duration: hero ? 0.5 : 0.38,
+          duration: 0.38,
           delay: stagger * 0.04,
           ease: [0.22, 1, 0.36, 1],
         });
@@ -120,7 +174,7 @@ export default function ContentEntrance({ rootId = "portfolio-main" }) {
         document.removeEventListener("click", settleBeforeAnchor);
         stopObserving?.();
         for (const item of running.keys()) cancelEntrance(item);
-        words.revert();
+        scrollMotion.revert();
         gsap.ticker.remove(tick);
         unsubscribe();
         lenis.destroy();

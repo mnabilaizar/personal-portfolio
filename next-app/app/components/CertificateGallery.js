@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { motion } from "motion/react";
 import styles from "./CertificateGallery.module.css";
+import useReducedMotionPreference from "./useReducedMotionPreference";
 
 const fullDate = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "long",
@@ -16,22 +17,7 @@ const monthAndYear = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
-const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 const hoverTransition = { duration: 0.17, ease: [0.22, 1, 0.36, 1] };
-
-function subscribeToMotionPreference(callback) {
-  const preference = window.matchMedia(reducedMotionQuery);
-  preference.addEventListener("change", callback);
-  return () => preference.removeEventListener("change", callback);
-}
-
-function prefersReducedMotion() {
-  return window.matchMedia(reducedMotionQuery).matches;
-}
-
-function getServerMotionPreference() {
-  return true;
-}
 
 function CertificateDate({ date }) {
   if (!date) return null;
@@ -61,7 +47,7 @@ function CertificateTitle({ title }) {
 export default function CertificateGallery({ certificates, children }) {
   const [activeId, setActiveId] = useState(null);
   const [previewState, setPreviewState] = useState("loading");
-  const reduceMotion = useSyncExternalStore(subscribeToMotionPreference, prefersReducedMotion, getServerMotionPreference);
+  const reduceMotion = useReducedMotionPreference();
   const viewerRef = useRef(null);
   const closeRef = useRef(null);
   const openerRef = useRef(null);

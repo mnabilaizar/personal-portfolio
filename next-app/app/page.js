@@ -108,12 +108,12 @@ export default function Home() {
         <ContentEntrance />
         <section id="home" aria-labelledby="home-title" tabIndex={-1} className={styles.hero}>
           <div className={styles.heroBackdrop} aria-hidden="true">
-            {profile.nickname}
+            <span data-hero-type>{[third, ...last].join(" ")}</span>
           </div>
           <div className={`${styles.container} ${styles.heroInner}`}>
             <div className={styles.heroCopy}>
               <h1 id="home-title">
-                <span>{first}</span>{" "}<span>{middle} {third}</span>{" "}<span>{last.join(" ")}</span>
+                <span data-hero-line>{first}</span>{" "}<span data-hero-line>{middle} {third}</span>{" "}<span data-hero-line>{last.join(" ")}</span>
               </h1>
               <p className={styles.heroEducation}>{program} student at ITB</p>
               <div className={styles.heroActions}>
@@ -124,59 +124,53 @@ export default function Home() {
               </div>
             </div>
             <HeroPortrait />
+            <a className={styles.scrollCue} href="#tentang">
+              Scroll to About <span className="link-arrow" data-direction="down" aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+
+        <section id="tentang" aria-labelledby="about-title" tabIndex={-1} className={styles.about}>
+          <div className={styles.container}>
+            <SectionHeading id="about-title">About me</SectionHeading>
+            <div className={styles.aboutGrid}>
+              <div className={styles.aboutPhoto} data-about-entrance>
+                <Image src={portraits.woodland.src} alt={portraits.woodland.alt} fill sizes="(max-width: 560px) 75vw, (max-width: 960px) 30vw, 290px" />
+              </div>
+              <div className={styles.aboutCopy}>
+                <p className={styles.aboutLead}>{profile.about}</p>
+                <section className={styles.currentProject} aria-labelledby="project-title">
+                  <h3 id="project-title" className={styles.projectHeading}>{project.name} <span>— {project.organization}</span></h3>
+                  <p className={styles.projectRole}>{project.role}</p>
+                  <p className={styles.projectStatus}>{project.status}</p>
+                  <p className={styles.projectDescription}>{project.description}</p>
+                </section>
+              </div>
+              <div className={styles.educationPanel} data-about-entrance>
+                <h3 id="education" tabIndex={-1} className={styles.detailHeading}>Education</h3>
+                <ol className={styles.educationList} role="list">
+                  {profile.education.map(({ institution, program, from, to, estimatedGraduation, gpa }) => (
+                    <li key={institution} className={styles.educationRow}>
+                      <p className={styles.educationPeriod}>
+                        <time dateTime={from}>{from}</time>{" – "}{estimatedGraduation ? "Present" : <time dateTime={to}>{to}</time>}
+                      </p>
+                      <h4>{institution}</h4>
+                      {program && <p>{program}</p>}
+                      {(estimatedGraduation || gpa) && (
+                        <div className={styles.educationMeta}>
+                          {estimatedGraduation && <p>Expected graduation <time dateTime={to}>{to}</time></p>}
+                          {gpa && <p className={styles.gpa}>GPA {gpa}</p>}
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
           </div>
         </section>
 
         <div className={styles.container}>
-          <section id="tentang" aria-labelledby="about-title" tabIndex={-1} className={styles.section}>
-            <div className={styles.aboutGrid}>
-              <div className={styles.aboutCopy}>
-                <SectionHeading id="about-title">About me</SectionHeading>
-                <div className={styles.aboutIntro}>
-                  <div className={styles.aboutPhoto} data-motion-entrance>
-                    <Image src={portraits.woodland.src} alt={portraits.woodland.alt} fill sizes="(max-width: 640px) 84px, 112px" />
-                  </div>
-                  <p>{profile.about}</p>
-                </div>
-                <section className={styles.currentProject} aria-labelledby="project-label" data-motion-entrance>
-                  <h3 id="project-label">Currently building</h3>
-                  <div className={styles.projectHeading}>
-                    <h4>{project.name}</h4>
-                    <p className={styles.projectStatus}>{project.status}</p>
-                  </div>
-                  <p className={styles.projectRole}>{project.role}</p>
-                  <p className={styles.projectDescription}>{project.description}</p>
-                </section>
-              </div>
-              <div className={styles.educationPanel}>
-                <h3 id="education" tabIndex={-1} className={styles.detailHeading}>Education</h3>
-                <ul className={styles.educationList} role="list">
-                  {profile.education.map(({ institution, program, from, to, estimatedGraduation, gpa }) => (
-                    <li key={institution} className={styles.educationRow}>
-                      <div>
-                        <h4>{institution}</h4>
-                        {program && <p>{program}</p>}
-                      </div>
-                      <div className={styles.educationMeta}>
-                        <p>
-                          {estimatedGraduation ? (
-                            <>
-                              Started <time dateTime={from}>{from}</time>
-                              <span>Expected graduation <time dateTime={to}>{to}</time></span>
-                            </>
-                          ) : (
-                            <><time dateTime={from}>{from}</time>{"–"}<time dateTime={to}>{to}</time></>
-                          )}
-                        </p>
-                        {gpa && <p className={styles.gpa}>GPA {gpa}</p>}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </section>
-
           <section id="kemampuan" aria-labelledby="skills-title" tabIndex={-1} className={`${styles.section} ${styles.editorialSection}`}>
             <SectionHeading id="skills-title">Skills</SectionHeading>
             <div>

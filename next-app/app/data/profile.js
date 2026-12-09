@@ -3,12 +3,13 @@ export const profile = {
   nickname: "Izar",
   monogram: "NA",
   portfolioYear: 2026,
-  about: "I’m building my skills in data science, data analysis, and web development. On campus, I help coordinate staff at Inkubator IT and support fundraising through my student association.",
+  about: "I’m interested in data science, data analysis, and web development.",
   currentProject: {
     name: "Reenergize",
+    organization: "SRE UI",
     role: "Development Lead & Full-Stack Developer",
     status: "In development",
-    description: "I lead development of the event and competition website for SRE UI, working on both the frontend and backend alongside my team.",
+    description: "I lead development of the event and competition website, working on both the frontend and backend alongside my team.",
   },
   education: [
     {

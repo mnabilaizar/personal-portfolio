@@ -152,7 +152,7 @@ export default function Navigasi({ items, wordmark }) {
           {isOpen ? "Close" : "Menu"}
         </button>
 
-        <ul id={menuId} className={styles.tautan} data-open={isOpen}>
+        <ul id={menuId} className={styles.tautan} data-open={isOpen} data-lenis-prevent>
           {items.map(({ id, label }) => (
             <li key={id}>
               <a

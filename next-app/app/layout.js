@@ -11,16 +11,9 @@ const plexSans = localFont({
   display: "swap",
 });
 
-const sourceSerif = localFont({
-  src: "./fonts/source-serif-4-latin.woff2",
-  variable: "--font-heading",
-  weight: "500",
-  display: "swap",
-});
-
 const title = `${profile.name} | Portfolio`;
 const description =
-  "Izar is an undergraduate in Information Systems and Technology at Institut Teknologi Bandung. Read about his campus roles, technical skills, and certifications.";
+  "Muhammad Nabil Aizar Ramadhan studies Information Systems and Technology at Institut Teknologi Bandung and leads website development for Reenergize.";
 const shareImage = {
   url: "/portrait/izar-hero-scene.webp",
   width: 1600,
@@ -49,11 +42,11 @@ export const metadata = {
   },
 };
 
-export const viewport = { themeColor: "#171b20" };
+export const viewport = { themeColor: "#141915" };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${plexSans.variable} ${sourceSerif.variable}`}>
+    <html lang="en" className={plexSans.variable}>
       <body>{children}</body>
     </html>
   );

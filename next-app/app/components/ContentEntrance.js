@@ -8,24 +8,23 @@ import Lenis from "lenis";
 import { inView } from "motion";
 import { animate } from "motion/mini";
 
-export default function ContentEntrance() {
+export default function ContentEntrance({ rootId = "portfolio-main" }) {
   const revealed = useRef(new WeakSet());
 
   useEffect(() => {
-    const main = document.getElementById("portfolio-main");
+    const main = document.getElementById(rootId);
     if (!main) return;
 
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const played = revealed.current;
 
     gsap.registerPlugin(ScrollTrigger);
-    gsap.ticker.lagSmoothing(0);
-
     function start() {
       const lenis = new Lenis({
         autoRaf: false,
         lerp: 0.23,
         syncTouch: false,
+        smoothWheel: !window.matchMedia("(pointer: coarse)").matches,
         stopInertiaOnNavigate: true,
       });
       const tick = (seconds) => lenis.raf(seconds * 1000);
@@ -59,11 +58,11 @@ export default function ContentEntrance() {
               played.add(heading);
               if (heading.closest("section")?.matches(":focus-visible")) return;
 
-              gsap.fromTo(heading.querySelectorAll("[data-word]"), { opacity: 0.78, y: 5 }, {
+              gsap.fromTo(heading.querySelectorAll("[data-word]"), { opacity: 0.68, y: 9 }, {
                 opacity: 1,
                 y: 0,
-                duration: 0.3,
-                stagger: 0.045,
+                duration: 0.42,
+                stagger: 0.055,
                 ease: "power3.out",
                 clearProps: "opacity,transform",
               });
@@ -78,9 +77,10 @@ export default function ContentEntrance() {
         played.add(item);
         if (item.matches(":focus-within") || item.closest("section")?.matches(":focus-visible")) return;
 
+        const hero = item.dataset.motionEntrance === "hero";
         const stagger = (Number(item.dataset.motionEntrance) % 3) || 0;
-        const controls = animate(item, { opacity: [0.78, 1], transform: ["translateY(6px)", "none"] }, {
-          duration: 0.32,
+        const controls = animate(item, { opacity: [0.74, 1], transform: ["translateY(10px)", "translateY(0)"] }, {
+          duration: hero ? 0.5 : 0.38,
           delay: stagger * 0.04,
           ease: [0.22, 1, 0.36, 1],
         });
@@ -138,9 +138,8 @@ export default function ContentEntrance() {
     return () => {
       preference.removeEventListener("change", syncPreference);
       stop?.();
-      gsap.ticker.lagSmoothing(500, 33);
     };
-  }, []);
+  }, [rootId]);
 
   return null;
 }

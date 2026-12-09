@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import ContentEntrance from "../components/ContentEntrance";
+import { portraits } from "../data/photos";
 import { profile } from "../data/profile";
 import styles from "../page.module.css";
 
@@ -25,32 +27,33 @@ export default function PersonalPage() {
         <Link className={styles.textLink} href="/#personal">Back to profile</Link>
       </header>
       <main id="personal-main" tabIndex={-1} className={`${styles.container} ${styles.personalMain}`}>
+        <ContentEntrance rootId="personal-main" />
         <h1 className={styles.sectionTitle}>Outside class</h1>
         <div className={styles.personalGrid}>
-          <div className={styles.personalCopy}>
-            <section aria-labelledby="hiking-title">
-              <h2 id="hiking-title" className={styles.detailHeading}>Hiking</h2>
-              <p>I like hiking in my free time.</p>
-            </section>
-            <section aria-labelledby="music-title">
-              <h2 id="music-title" className={styles.detailHeading}>Music</h2>
-              <p>A few artists and bands I listen to often.</p>
-              <ul className={styles.artistList} role="list">
-                {profile.interests.musicArtists.map((artist) => <li key={artist}>{artist}</li>)}
-              </ul>
-            </section>
-          </div>
-          <figure className={styles.personalFigure}>
-            <div className={styles.personalPhoto}>
-              <Image
-                src="/portrait/pendakian.webp"
-                alt="Izar sitting on a rock overlooking the hills during a hike"
-                fill
-                sizes="(max-width: 700px) 90vw, (max-width: 1280px) 48vw, 620px"
-              />
-            </div>
-          </figure>
+          <section className={styles.personalCopy} aria-labelledby="hiking-title">
+            <h2 id="hiking-title" className={styles.detailHeading}>Hiking</h2>
+            <p>I like spending time outdoors and going on hikes.</p>
+          </section>
+          <section className={styles.personalCopy} aria-labelledby="music-title">
+            <h2 id="music-title" className={styles.detailHeading}>Music</h2>
+            <p>A few artists and bands I listen to often.</p>
+            <ul className={styles.artistList} role="list">
+              {profile.interests.musicArtists.map((artist) => <li key={artist}>{artist}</li>)}
+            </ul>
+          </section>
         </div>
+        <ul className={styles.photoGallery} aria-label="Hiking photos" role="list">
+          {[portraits.hiking, portraits.woodland].map(({ src, alt, caption }, index) => (
+            <li key={src} data-motion-entrance={index}>
+              <figure className={styles.personalFigure}>
+                <div className={styles.personalPhoto}>
+                  <Image src={src} alt={alt} fill sizes="(max-width: 1280px) 44vw, 591px" />
+                </div>
+                <figcaption>{caption}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
       </main>
       <footer className={`${styles.container} ${styles.footer}`}>
         <p>{profile.name} · {profile.portfolioYear}</p>

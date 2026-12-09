@@ -62,13 +62,10 @@ export default function CertificateGallery({ certificates, children }) {
   const [activeId, setActiveId] = useState(null);
   const [previewState, setPreviewState] = useState("loading");
   const reduceMotion = useSyncExternalStore(subscribeToMotionPreference, prefersReducedMotion, getServerMotionPreference);
-  const trackRef = useRef(null);
-  const touchStartRef = useRef(null);
   const viewerRef = useRef(null);
   const closeRef = useRef(null);
   const openerRef = useRef(null);
   const titleId = useId();
-  const trackId = useId();
 
   const viewableCertificates = certificates.filter(hasDocument);
   const activeIndex = viewableCertificates.findIndex(({ id }) => id === activeId);
@@ -83,79 +80,6 @@ export default function CertificateGallery({ certificates, children }) {
       closeRef.current?.focus({ preventScroll: true });
     }
   }, [activeId]);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    function holdAtEdge(event) {
-      const start = touchStartRef.current;
-      if (!start || event.touches.length !== 1 || !event.cancelable) return;
-
-      const { clientX, clientY } = event.touches[0];
-      const dx = clientX - start.clientX;
-      const dy = clientY - start.clientY;
-      if (dx * -start.edge > 5 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-        // A swipe out of the list wraps on release. Regular swipes stay native.
-        event.preventDefault();
-      }
-    }
-
-    track.addEventListener("touchmove", holdAtEdge, { passive: false });
-    return () => track.removeEventListener("touchmove", holdAtEdge);
-  }, [certificates.length]);
-
-  function moveGallery(step) {
-    const track = trackRef.current;
-    const end = track.scrollWidth - track.clientWidth;
-    if (end < 2) return;
-
-    const positions = [...new Set([...track.children].map((card) => Math.min(card.offsetLeft, end)))];
-    const offset = track.scrollLeft;
-    const next = step === 1
-      ? positions.find((position) => position > offset + 2)
-      : positions.findLast((position) => position < offset - 2);
-    const fallback = step === 1 ? 0 : end;
-    track.scrollTo({ left: next ?? fallback, behavior: next === undefined || reduceMotion ? "auto" : "smooth" });
-  }
-
-  function handleGalleryKeyDown(event) {
-    if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-    event.preventDefault();
-    moveGallery(event.key === "ArrowLeft" ? -1 : 1);
-  }
-
-  function rememberSwipe(event) {
-    touchStartRef.current = null;
-    if (event.touches.length !== 1) return;
-
-    const track = event.currentTarget;
-    const end = track.scrollWidth - track.clientWidth;
-    if (end < 2) return;
-
-    const offset = track.scrollLeft;
-    const edge = offset <= 16 ? -1 : offset >= end - 16 ? 1 : 0;
-    if (edge === 0) return;
-
-    const { clientX, clientY } = event.touches[0];
-    touchStartRef.current = { clientX, clientY, edge };
-  }
-
-  function finishSwipe(event) {
-    const start = touchStartRef.current;
-    touchStartRef.current = null;
-    if (!start || event.touches.length !== 0) return;
-
-    const { clientX, clientY } = event.changedTouches[0];
-    const dx = clientX - start.clientX;
-    const dy = clientY - start.clientY;
-    const track = event.currentTarget;
-    const end = track.scrollWidth - track.clientWidth;
-    if (dx * -start.edge > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-      track.scrollTo({ left: start.edge === 1 ? 0 : end, behavior: "auto" });
-    }
-  }
 
   function openViewer(event, id) {
     event.currentTarget.dispatchEvent(new CustomEvent("portfolio:dialog-opening", { bubbles: true }));
@@ -215,45 +139,8 @@ export default function CertificateGallery({ certificates, children }) {
 
   return (
     <div className={styles.gallery}>
-      <div className={styles.galleryHeader}>
-        {children}
-        {certificates.length > 1 && (
-          <div className={styles.galleryControls} role="group" aria-label="Certificate gallery controls">
-            <motion.button
-              type="button"
-              className={styles.arrow}
-              data-direction="previous"
-              aria-label="Previous certificate"
-              aria-controls={trackId}
-              whileTap={press}
-              transition={hoverTransition}
-              onClick={() => moveGallery(-1)}
-            />
-            <motion.button
-              type="button"
-              className={styles.arrow}
-              aria-label="Next certificate"
-              aria-controls={trackId}
-              whileTap={press}
-              transition={hoverTransition}
-              onClick={() => moveGallery(1)}
-            />
-          </div>
-        )}
-      </div>
-      <ul
-        id={trackId}
-        className={styles.list}
-        aria-label="Certificates"
-        role="list"
-        ref={trackRef}
-        tabIndex={certificates.length > 1 ? 0 : undefined}
-        data-lenis-prevent-horizontal
-        onKeyDown={handleGalleryKeyDown}
-        onTouchStart={rememberSwipe}
-        onTouchEnd={finishSwipe}
-        onTouchCancel={() => { touchStartRef.current = null; }}
-      >
+      {children}
+      <ul className={styles.list} aria-label="Certificates" role="list">
         {certificates.map((certificate, index) => {
           const sourceLabel = certificate.verificationUrl ? "Verify certificate" : "Open original document";
 
@@ -278,7 +165,7 @@ export default function CertificateGallery({ certificates, children }) {
                       src={certificate.thumbnail.src}
                       width={certificate.thumbnail.width}
                       height={certificate.thumbnail.height}
-                      sizes="(max-width: 640px) 76vw, (max-width: 950px) 40vw, 374px"
+                      sizes="(max-width: 520px) 84vw, (max-width: 980px) 42vw, 272px"
                       alt=""
                     />
                     <span className={styles.previewLabel} aria-hidden="true">

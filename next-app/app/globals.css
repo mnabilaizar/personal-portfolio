@@ -1,21 +1,23 @@
 :root {
   color-scheme: dark;
-  --canvas: #171b20;
-  --paper: #202731;
-  --ink: #f4f1ea;
-  --muted: #bec6d1;
-  --accent: #c7daf2;
-  --accent-hover: #e0ecfb;
-  --line: #394453;
-  --link-rule: #8998ac;
+  --canvas: #141915;
+  --paper: #1c241e;
+  --hero-field: #222d24;
+  --display-ink: #303d31;
+  --ink: #f4f2e7;
+  --muted: #c2cbbf;
+  --accent: #c9dfa2;
+  --accent-hover: #e0edc6;
+  --line: #3a493d;
+  --link-rule: #899987;
   --gutter: clamp(1.25rem, 5vw, 4.5rem);
-  --page-width: 72rem;
+  --page-width: 76rem;
   --header-height: 4.5rem;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --feedback: 160ms;
   --radius-sm: 0.4rem;
   --radius-media: 0.75rem;
-  --space-section: clamp(2.75rem, 5.8vw, 5rem);
+  --space-section: clamp(3rem, 6vw, 5.4rem);
   --space-heading: clamp(1.35rem, 2.65vw, 2.2rem);
 }
 
@@ -130,6 +132,7 @@ a {
 .link-arrow[data-direction="external"] { --arrow-angle: -45deg; }
 .link-arrow[data-direction="down"] { --arrow-angle: 90deg; }
 .link-arrow[data-direction="up"] { --arrow-angle: -90deg; }
+.link-arrow[data-direction="back"] { --arrow-angle: 180deg; }
 
 :is(a, button):is(:hover, :focus-visible) .link-arrow {
   transform: translateX(2px);

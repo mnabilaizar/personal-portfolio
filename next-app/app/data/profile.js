@@ -3,11 +3,13 @@ export const profile = {
   nickname: "Izar",
   monogram: "NA",
   portfolioYear: 2026,
-  introduction: "My interests are data analysis and web development. On campus, I help coordinate staff at Inkubator IT and support fundraising at HMIF ITB.",
-  about: [
-    "For a university assignment, I used BPMN to map a café’s ordering and stock-tracking processes. I also configured QR-code ordering and a point-of-sale system in Odoo. To build my data analysis skills, I completed the IBM Data Analyst Professional Certificate and Google’s Foundations of Data Science course.",
-    "For WISOKTO, I coordinated communication between graduating students and the organizing committee. I’ve also helped contact prospective sponsors for ARKAVIDIA 11.0.",
-  ],
+  about: "I’m building my skills in data science, data analysis, and web development. On campus, I help coordinate staff at Inkubator IT and support fundraising through my student association.",
+  currentProject: {
+    name: "Reenergize",
+    role: "Development Lead & Full-Stack Developer",
+    status: "In development",
+    description: "I lead development of the event and competition website for SRE UI, working on both the frontend and backend alongside my team.",
+  },
   education: [
     {
       institution: "Institut Teknologi Bandung",
@@ -26,7 +28,6 @@ export const profile = {
   skills: [
     {
       label: "Programming and databases",
-      description: "I use Python, C, and Java for programming exercises and SQL to query databases.",
       tools: [
         { name: "Python", icon: "python" },
         { name: "SQL", icon: "sql" },
@@ -36,7 +37,6 @@ export const profile = {
     },
     {
       label: "Web development",
-      description: "This portfolio uses React and Next.js. Its source code is on GitHub.",
       tools: [
         { name: "HTML", icon: "html" },
         { name: "CSS", icon: "css" },
@@ -48,12 +48,11 @@ export const profile = {
     },
     {
       label: "Data analysis and ERP",
-      description: "I use Excel, Jupyter Notebooks, and Tableau to work with data. I configured Odoo ERP for a university assignment.",
       tools: [
         { name: "Microsoft Excel", icon: "excel" },
         { name: "Jupyter Notebooks", icon: "jupyter" },
         { name: "Tableau", icon: "tableau" },
-        { name: "Odoo ERP", icon: "odoo", iconWidth: 54 },
+        { name: "Odoo ERP", icon: "odoo" },
       ],
     },
   ],

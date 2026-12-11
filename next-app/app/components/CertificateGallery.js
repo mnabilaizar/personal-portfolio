@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import EmblaCarousel from "embla-carousel";
 import { useEffect, useId, useRef, useState } from "react";
 import { motion } from "motion/react";
 import styles from "./CertificateGallery.module.css";
@@ -52,6 +53,52 @@ export default function CertificateGallery({ certificates, children }) {
   const closeRef = useRef(null);
   const openerRef = useRef(null);
   const titleId = useId();
+  const trackId = useId();
+  const viewportRef = useRef(null);
+  const carouselRef = useRef(null);
+  const [position, setPosition] = useState(0);
+  const [canScroll, setCanScroll] = useState(false);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport || certificates.length < 2) return;
+    const carousel = EmblaCarousel(viewport, { align: "start", loop: true, duration: reduceMotion ? 0 : 22 });
+    carouselRef.current = carousel;
+    viewport.dataset.ready = "true";
+    function sync() {
+      setPosition(carousel.selectedScrollSnap());
+      setCanScroll(carousel.canScrollNext() || carousel.canScrollPrev());
+    }
+    sync();
+    carousel.on("select", sync).on("reInit", sync);
+
+    // Touch dragging is handled by the carousel. Translate horizontal wheel
+    // gestures once per swipe and leave vertical scrolling to the document.
+    let distance = 0;
+    let moved = false;
+    let wheelTimer;
+    function onWheel(event) {
+      if (event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      if (!carousel.canScrollNext() && !carousel.canScrollPrev()) return;
+      event.preventDefault();
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => { distance = 0; moved = false; }, 150);
+      distance += event.deltaX * (event.deltaMode === 1 ? 16 : 1);
+      if (!moved && Math.abs(distance) >= 28) {
+        moved = true;
+        if (distance > 0) carousel.scrollNext(reduceMotion);
+        else carousel.scrollPrev(reduceMotion);
+      }
+    }
+    viewport.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      clearTimeout(wheelTimer);
+      viewport.removeEventListener("wheel", onWheel);
+      delete viewport.dataset.ready;
+      carousel.destroy();
+      carouselRef.current = null;
+    };
+  }, [certificates.length, reduceMotion]);
 
   const viewableCertificates = certificates.filter(hasDocument);
   const activeIndex = viewableCertificates.findIndex(({ id }) => id === activeId);
@@ -68,7 +115,6 @@ export default function CertificateGallery({ certificates, children }) {
   }, [activeId]);
 
   function openViewer(event, id) {
-    event.currentTarget.dispatchEvent(new CustomEvent("portfolio:dialog-opening", { bubbles: true }));
     openerRef.current = event.currentTarget;
     setPreviewState("loading");
     setActiveId(id);
@@ -124,87 +170,101 @@ export default function CertificateGallery({ certificates, children }) {
   }
 
   return (
-    <div className={styles.gallery}>
+    <div className={styles.gallery} role="region" aria-roledescription="carousel" aria-label="Certificates">
       {children}
-      <ul className={styles.list} aria-label="Certificates" role="list">
-        {certificates.map((certificate, index) => {
-          const sourceLabel = certificate.verificationUrl ? "Verify certificate" : "Open original document";
+      <div className={styles.viewport} ref={viewportRef} id={trackId}>
+        <ul className={styles.list} role="list">
+          {certificates.map((certificate) => {
+            const sourceLabel = certificate.verificationUrl ? "Verify certificate" : "Open original document";
 
-          return (
-            <li className={styles.record} key={certificate.id} data-motion-entrance={index}>
-              <motion.div
-                className={styles.recordInner}
-                whileHover={reduceMotion ? undefined : { y: -4 }}
-                transition={hoverTransition}
-              >
-                {certificate.thumbnail && (
-                  <motion.button
-                    type="button"
-                    className={styles.media}
-                    aria-haspopup="dialog"
-                    aria-label={`Preview ${certificate.title}`}
-                    whileTap={press}
-                    transition={hoverTransition}
-                    onClick={(event) => openViewer(event, certificate.id)}
-                  >
-                    <Image
-                      src={certificate.thumbnail.src}
-                      width={certificate.thumbnail.width}
-                      height={certificate.thumbnail.height}
-                      sizes="(max-width: 640px) 88px, 140px"
-                      alt=""
-                    />
-                    <span className={styles.previewLabel} aria-hidden="true">
-                      Preview <span className="link-arrow" data-direction="external" />
-                    </span>
-                  </motion.button>
-                )}
-                <div className={styles.credential}>
-                  <h3 className={styles.credentialTitle}><CertificateTitle title={certificate.title} /></h3>
-                  <div className={styles.cardFooter}>
-                    <p className={styles.details}>
-                      {certificate.issuer && <span>{certificate.issuer}</span>}
-                      <CertificateDate date={certificate.date} />
-                    </p>
-                    <div className={styles.cardActions}>
-                      {certificate.documentUrl && !certificate.thumbnail && (
-                        <motion.button
-                          type="button"
-                          className={styles.action}
-                          aria-haspopup="dialog"
-                          aria-label={`Preview ${certificate.title}`}
-                          whileTap={press}
-                          transition={hoverTransition}
-                          onClick={(event) => openViewer(event, certificate.id)}
-                        >
-                          Preview
-                        </motion.button>
-                      )}
-                      {(certificate.verificationUrl || certificate.documentUrl) && (
-                        <a
-                          className={styles.action}
-                          href={certificate.verificationUrl || certificate.documentUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`${sourceLabel} ${certificate.title}`}
-                        >
-                          {sourceLabel}
-                        </a>
-                      )}
+            return (
+              <li className={styles.record} key={certificate.id}>
+                <motion.div
+                  className={styles.recordInner}
+                  whileHover={reduceMotion ? undefined : { y: -2 }}
+                  transition={hoverTransition}
+                >
+                  {certificate.thumbnail && (
+                    <motion.button
+                      type="button"
+                      className={styles.media}
+                      aria-haspopup="dialog"
+                      aria-label={`Preview ${certificate.title}`}
+                      whileTap={press}
+                      transition={hoverTransition}
+                      onClick={(event) => openViewer(event, certificate.id)}
+                    >
+                      <Image
+                        src={certificate.thumbnail.src}
+                        width={certificate.thumbnail.width}
+                        height={certificate.thumbnail.height}
+                        sizes="(max-width: 639px) 90vw, (max-width: 1000px) 45vw, 320px"
+                        alt=""
+                      />
+                      <span className={styles.previewLabel} aria-hidden="true">
+                        Preview <span className="link-arrow" data-direction="external" />
+                      </span>
+                    </motion.button>
+                  )}
+                  <div className={styles.credential}>
+                    <h3 className={styles.credentialTitle}><CertificateTitle title={certificate.title} /></h3>
+                    <div className={styles.cardFooter}>
+                      <p className={styles.details}>
+                        {certificate.issuer && <span>{certificate.issuer}</span>}
+                        <CertificateDate date={certificate.date} />
+                      </p>
+                      <div className={styles.cardActions}>
+                        {certificate.documentUrl && !certificate.thumbnail && (
+                          <motion.button
+                            type="button"
+                            className={styles.action}
+                            aria-haspopup="dialog"
+                            aria-label={`Preview ${certificate.title}`}
+                            whileTap={press}
+                            transition={hoverTransition}
+                            onClick={(event) => openViewer(event, certificate.id)}
+                          >
+                            Preview
+                          </motion.button>
+                        )}
+                        {(certificate.verificationUrl || certificate.documentUrl) && (
+                          <a
+                            className={styles.action}
+                            href={certificate.verificationUrl || certificate.documentUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${sourceLabel} ${certificate.title}`}
+                          >
+                            {sourceLabel}
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </motion.div>
-            </li>
-          );
-        })}
-      </ul>
+                </motion.div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      {canScroll && <div className={styles.carouselNav}>
+        <span className={styles.viewerPosition} aria-live="polite" aria-atomic="true">
+          <span className={styles.srOnly}>First visible certificate </span>{position + 1} / {certificates.length}
+        </span>
+        <button type="button" aria-label="Previous certificates" aria-controls={trackId}
+          onClick={() => carouselRef.current?.scrollPrev(reduceMotion)}>
+          <span className="link-arrow" data-direction="back" aria-hidden="true" />
+        </button>
+        <button type="button" aria-label="Next certificates" aria-controls={trackId}
+          onClick={() => carouselRef.current?.scrollNext(reduceMotion)}>
+          <span className="link-arrow" aria-hidden="true" />
+        </button>
+      </div>}
 
       {viewableCertificates.length > 0 && (
         <dialog
           className={styles.viewer}
           ref={viewerRef}
-          data-lenis-prevent
           aria-labelledby={titleId}
           onCancel={(event) => {
             event.preventDefault();

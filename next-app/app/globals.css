@@ -27,8 +27,20 @@
 }
 
 html {
-  scrollbar-gutter: stable;
   scroll-padding-top: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(#portfolio-main) { scroll-snap-type: y mandatory; }
+}
+
+#portfolio-main > section {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+#portfolio-main :is(summary, button, a) {
+  scroll-margin-block: 5.5rem 1rem;
 }
 
 body {

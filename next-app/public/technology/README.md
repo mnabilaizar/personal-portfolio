@@ -4,7 +4,7 @@ Logo digunakan untuk mengidentifikasi teknologi yang disebutkan pada portofolio.
 
 | Aset | Sumber |
 | --- | --- |
-| `python.svg`, `java.svg`, `jupyter.svg`, `html.svg`, `css.svg`, `javascript.svg`, `react.svg`, `nextjs.svg`, `nodejs.svg` | [Devicon v2.18.0](https://github.com/devicons/devicon/tree/v2.18.0/icons), MIT |
+| `git.svg`, `python.svg`, `java.svg`, `jupyter.svg`, `html.svg`, `css.svg`, `javascript.svg`, `react.svg`, `nextjs.svg`, `nodejs.svg` | [Devicon v2.18.0](https://github.com/devicons/devicon/tree/v2.18.0/icons), MIT |
 | `c.svg` | [Devicon v2.16.0](https://github.com/devicons/devicon/blob/v2.16.0/icons/c/c-original.svg), MIT |
 | `github.svg` | [GitHub Primer Octicons](https://github.com/primer/octicons/blob/main/icons/mark-github-16.svg), MIT. Warna putih mengikuti [panduan merek GitHub](https://brand.github.com/foundations/logo). |
 | `tableau.svg` | [SVG Logos](https://github.com/gilbarbara/logos/blob/main/logos/tableau-icon.svg), koleksi CC0-1.0 |

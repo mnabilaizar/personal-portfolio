@@ -35,8 +35,8 @@ export const profile = {
   academic: "Information Systems and Technology student at ITB",
   focus: "Data Analysis · Web Development",
   about: [
-    "I study Information Systems and Technology at Institut Teknologi Bandung. I’m interested in data science and analysis, especially how to frame a question that data can answer.",
-    "I also build websites. I currently lead the team developing the Reenergize event and competition website for SRE UI."
+    "I’m an Information Systems and Technology student at Institut Teknologi Bandung (ITB), with interests in data science and web development.",
+    "I currently lead the Reenergize web team for SRE UI and contribute to both the frontend and backend."
   ],
   education: [
     {
@@ -54,12 +54,11 @@ export const profile = {
     organization: "Society of Renewable Energy, Universitas Indonesia (SRE UI)",
     role: "Development Lead & Full-Stack Developer",
     status: "In development",
-    description: "I lead development of the website for the Reenergize event and competition. I work alongside my team on both the interface visitors use and the backend that powers it."
+    description: "My team is building the website for the Reenergize event and competition. I work on the interface visitors use and the backend that supports it."
   },
   skills: [
     {
-      label: "Programming",
-      context: "I use Python to process data and practice programming fundamentals in Java and C.",
+      label: "Languages",
       tools: [
         ["Python", "python"],
         ["Java", "java"],
@@ -67,16 +66,16 @@ export const profile = {
       ]
     },
     {
-      label: "Data and databases",
-      context: "I query databases with SQL and explore data in Jupyter notebooks.",
+      label: "Data",
       tools: [
         ["SQL", "sql"],
-        ["Jupyter", "jupyter"]
+        ["Jupyter", "jupyter"],
+        ["Excel", "excel"],
+        ["Tableau", "tableau"]
       ]
     },
     {
-      label: "Web development",
-      context: "I built this portfolio with React and Next.js, using JavaScript for interactions and CSS for layout.",
+      label: "Web",
       tools: [
         ["HTML", "html"],
         ["CSS", "css"],
@@ -86,13 +85,13 @@ export const profile = {
       ]
     },
     {
-      label: "Development tools",
-      context: "I track changes with Git and GitHub, run builds with Node.js, and deploy this portfolio on Vercel.",
+      label: "Tools",
       tools: [
         ["Git", "git"],
         ["GitHub", "github"],
         ["Node.js", "nodejs"],
-        ["Vercel", "vercel"]
+        ["Vercel", "vercel"],
+        ["Odoo", "odoo"]
       ]
     }
   ],
@@ -104,12 +103,12 @@ export const profile = {
         {
           title: "HR & Development Officer",
           period: "Nov 2026–present",
-          contribution: "Handle day-to-day HR activities and help coordinate staff for internal events."
+          contribution: "Help run daily HR operations and coordinate staff for internal events."
         },
         {
           title: "Associate",
           period: "Sep–Oct 2026",
-          contribution: "Evaluated associates and followed up with staff to update internal records."
+          contribution: "Assessed associates and contacted staff to update the internal database."
         }
       ]
     },
@@ -123,9 +122,9 @@ export const profile = {
           contribution: "Support the student association’s fundraising and business activities."
         },
         {
-          title: "WISOKTO Liaison Officer",
+          title: "Liaison Officer WISOKTO",
           period: "Oct–Nov 2026",
-          contribution: "Served as a point of contact between graduates and organizers before and during the event."
+          contribution: "Kept graduating students in touch with the organizing committee before and during WISOKTO."
         }
       ]
     },
@@ -135,7 +134,7 @@ export const profile = {
         {
           title: "Sponsorship Staff",
           period: "Oct 2026–present",
-          contribution: "Contact prospective sponsors and stay in touch with event partners."
+          contribution: "Contact prospective sponsors and follow up with event partners."
         }
       ]
     },
@@ -145,7 +144,7 @@ export const profile = {
         {
           title: "Product Management Explorer",
           period: "Jun 2026–present",
-          contribution: "Take part in training on the product development cycle and how to validate market needs."
+          contribution: "Study the product development cycle and how to test market demand."
         }
       ]
     },
@@ -155,18 +154,25 @@ export const profile = {
         {
           title: "Sponsorship & Fundraising Staff",
           period: "Nov 2025–Jan 2026",
-          contribution: "Coordinated with external partners and negotiated sponsorship support."
+          contribution: "Worked with external partners to negotiate sponsorship for EXPO TOGA."
         }
       ]
     }
   ],
   contacts: [
     {
+      label: "Email",
+      icon: "/social/email.svg",
+      url: "mailto:mnabilaizar@gmail.com"
+    },
+    {
       label: "LinkedIn",
+      icon: "/social/linkedin.svg",
       url: "https://www.linkedin.com/in/muhammad-nabil-aizar-ramadhan-3210b638b/"
     },
     {
       label: "GitHub",
+      icon: "/technology/github.svg",
       url: "https://github.com/mnabilaizar"
     }
   ]

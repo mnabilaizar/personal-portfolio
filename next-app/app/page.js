@@ -33,11 +33,21 @@ export default function Home() {
   const person = {
     "@context": "https://schema.org", "@type": "Person", name: profile.name,
     affiliation: { "@type": "CollegeOrUniversity", name: profile.education[0].institution },
-    sameAs: profile.contacts.map(({ url }) => url),
+    sameAs: profile.contacts.filter(({ url }) => url.startsWith("https:")).map(({ url }) => url),
     ...(siteUrl && { url: siteUrl.href }),
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }} />
+    <div id="portfolio-intro" className={styles.intro} aria-hidden="true" suppressHydrationWarning>{profile.name}</div>
+    <script dangerouslySetInnerHTML={{ __html: `try {
+      const key = 'portfolio-intro-seen';
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1');
+        if (!location.hash && !scrollY && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.getElementById('portfolio-intro').dataset.play = '';
+        }
+      }
+    } catch {}` }} />
     <a className="skip-link" href="#portfolio-main">Skip to main content</a>
     <Navigasi items={navigation} />
     <main id="portfolio-main" tabIndex={-1}>
@@ -61,7 +71,7 @@ export default function Home() {
       <Section id="tentang" title="About me">
         <div className={styles.aboutGrid}>
           <div className={styles.introduction}>
-            <p className={styles.lead}>{profile.about[0]}</p>
+            <p>{profile.about[0]}</p>
             <p>{profile.about[1]}</p>
           </div>
           <div className={styles.education}>
@@ -76,7 +86,7 @@ export default function Home() {
       </Section>
 
       <Section id="proyek" title="Featured project">
-        <article className={styles.project} data-motion-entrance="0">
+        <article className={styles.project}>
           <div>
             <p className={styles.status}><span aria-hidden="true" />{project.status}</p>
             <h3>{project.name}</h3>
@@ -85,7 +95,6 @@ export default function Home() {
           <div className={styles.projectRole}>
             <h4>{project.role}</h4>
             <p>{project.description}</p>
-            <ul className={styles.scope} aria-label="Areas of contribution"><li>Frontend</li><li>Backend</li></ul>
           </div>
         </article>
       </Section>
@@ -96,25 +105,32 @@ export default function Home() {
           <ul className={styles.tools}>{group.tools.map(([label, icon]) => <li key={icon}>
             <span className={styles.techIcon}><Image src={"/technology/" + icon + ".svg"} width={22} height={22} alt="" unoptimized /></span>{label}
           </li>)}</ul>
-          <p>{group.context}</p>
         </article>)}</div>
       </Section>
 
       <Section id="pengalaman" title="Experience">
         <div className={styles.experience}>{profile.experience.map((org) => <article key={org.organization}>
           <div><h3>{org.organization}</h3>{org.division && <p className={styles.division}>{org.division}</p>}</div>
-          <div className={styles.roles}>{org.roles.map((role) => <div key={role.title}>
-            <p className={styles.period}>{role.period}</p><h4>{role.title}</h4><p>{role.contribution}</p>
-          </div>)}</div>
+          <div className={styles.roles}>{org.roles.map((role) => <details key={role.title}>
+            <summary>
+              <span>{role.title}</span>
+              <span className={styles.period}>{role.period}</span>
+              <span className={styles.chevron} aria-hidden="true" />
+            </summary>
+            <p>{role.contribution}</p>
+          </details>)}</div>
         </article>)}</div>
       </Section>
 
       <Section id="sertifikat" title="Certificates"><CertificateGallery certificates={certificates} /></Section>
 
       <Section id="kontak" title="Contact">
-        <p className={styles.contactLead}>Let’s connect.</p>
-        <ul className={styles.contacts}>{profile.contacts.map(({ label, url }) => <li key={label}>
-          <a href={url} target="_blank" rel="noopener noreferrer">{label}<span aria-hidden="true" className="link-arrow" data-direction="external" /></a>
+        <ul className={styles.contacts}>{profile.contacts.map(({ label, icon, url }) => <li key={label}>
+          <a href={url} aria-label={label === "Email" ? "Email " + url.slice(7) : label + " profile"}
+            target={url.startsWith("https:") ? "_blank" : undefined} rel={url.startsWith("https:") ? "noopener noreferrer" : undefined}>
+            <Image src={icon} width={20} height={20} alt="" unoptimized />
+            <span className={styles.tooltip} aria-hidden="true">{label === "Email" ? url.slice(7) : label}</span>
+          </a>
         </li>)}</ul>
         <footer className={styles.footer}><span>{profile.name}</span><a href="#home">Back to top <span aria-hidden="true">↑</span></a></footer>
       </Section>

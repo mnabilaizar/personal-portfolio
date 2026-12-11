@@ -1,177 +1,146 @@
 "use client";
 
-// @refresh reset
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
-import { inView } from "motion";
-import { animate } from "motion/mini";
 import { reducedMotionQuery } from "./useReducedMotionPreference";
 
-export default function ContentEntrance({ rootId = "portfolio-main" }) {
+// Page through fitted sections. Oversized sections keep their native scroll.
+function completeSectionScroll(main) {
+  let origin;
+  let touch;
+  let distance = 0;
+  let timer;
+  let wheelMoved = false;
+
+  function clear() {
+    clearTimeout(timer);
+    origin = null;
+    touch = null;
+    distance = 0;
+    wheelMoved = false;
+  }
+  function fittedSection(target) {
+    if (target.closest("dialog")) return null;
+    const section = target.closest("main > section");
+    const rect = section?.getBoundingClientRect();
+    return rect && Math.abs(rect.top) <= 1 && rect.height <= window.innerHeight + 1 ? section : null;
+  }
+  function neighbor(section, delta) {
+    const target = delta > 0 ? section.nextElementSibling : section.previousElementSibling;
+    return target?.matches("section") ? target : null;
+  }
+  function finishSwipe() {
+    const section = origin;
+    const delta = distance;
+    clear();
+    if (section && Math.abs(section.getBoundingClientRect().top) <= 1) {
+      neighbor(section, delta)?.scrollIntoView({ behavior: "smooth" });
+    }
+  }
+  function afterScroll() {
+    if (!origin || touch || wheelMoved) return;
+    clearTimeout(timer);
+    timer = setTimeout(finishSwipe, 140);
+  }
+  function onWheel(event) {
+    if (!event.cancelable || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
+        event.target.closest("dialog") || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    const section = fittedSection(event.target);
+    if (!wheelMoved && (!section || !neighbor(section, event.deltaY))) return;
+    event.preventDefault();
+    clearTimeout(timer);
+    timer = setTimeout(clear, 180);
+    if (wheelMoved) return;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+    distance += event.deltaY * unit;
+    if (Math.abs(distance) < 40) return;
+    wheelMoved = true;
+    neighbor(section, distance)?.scrollIntoView({ behavior: "smooth" });
+  }
+  function onTouchStart(event) {
+    clear();
+    if (event.touches.length !== 1) return;
+    origin = fittedSection(event.target);
+    if (origin) touch = event.touches[0];
+  }
+  function onTouchEnd(event) {
+    if (!touch) return;
+    const startX = touch.clientX;
+    const point = event.changedTouches[0];
+    distance = touch.clientY - point.clientY;
+    touch = null;
+    if (Math.abs(distance) < Math.max(80, Math.abs(point.clientX - startX) * 2)) clear();
+    else afterScroll();
+  }
+
+  const listeners = new AbortController();
+  const options = { passive: true, signal: listeners.signal };
+  main.addEventListener("wheel", onWheel, { ...options, passive: false });
+  main.addEventListener("touchstart", onTouchStart, options);
+  main.addEventListener("touchend", onTouchEnd, options);
+  main.addEventListener("touchcancel", clear, options);
+  document.addEventListener("scroll", afterScroll, options);
+  document.addEventListener("keydown", clear, options);
+  document.addEventListener("pointerdown", clear, options);
+  window.addEventListener("hashchange", clear, options);
+  return () => {
+    listeners.abort();
+    clear();
+  };
+}
+
+export default function ContentEntrance() {
   const revealed = useRef(new WeakSet());
 
   useEffect(() => {
-    const main = document.getElementById(rootId);
+    const main = document.getElementById("portfolio-main");
     if (!main || !window.IntersectionObserver) return;
 
-    const preference = window.matchMedia(reducedMotionQuery);
-    const played = revealed.current;
-
-    gsap.registerPlugin(ScrollTrigger);
-    function start() {
-      const lenis = new Lenis({
-        autoRaf: false,
-        lerp: 0.23,
-        syncTouch: false,
-        smoothWheel: !window.matchMedia("(pointer: coarse)").matches,
-        stopInertiaOnNavigate: true,
-      });
-      const tick = (seconds) => lenis.raf(seconds * 1000);
-      const unsubscribe = lenis.on("scroll", ScrollTrigger.update);
-      gsap.ticker.add(tick);
-
-      // Keep fragment navigation native and discard any remaining wheel inertia first.
-      function settleBeforeAnchor(event) {
-        const anchor = event.target instanceof Element && event.target.closest('a[href^="#"]');
-        if (anchor && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-          lenis.scrollTo(window.scrollY, { immediate: true });
-        }
-      }
-
-      function settleBeforeDialog() {
-        lenis.scrollTo(window.scrollY, { immediate: true });
-      }
-
-      document.addEventListener("click", settleBeforeAnchor);
-      main.addEventListener("portfolio:dialog-opening", settleBeforeDialog);
-
-      const hero = main.querySelector("#home");
-      const marquee = hero?.querySelector("[data-marquee]");
-      let heroVisible = false;
+    const hero = main.querySelector("#home");
+    const marquee = hero.querySelector("[data-marquee]");
+    const media = gsap.matchMedia();
+    media.add({ motion: "(prefers-reduced-motion: no-preference)", reduced: reducedMotionQuery }, (context) => {
+      if (!context.conditions.motion) return;
+      const stopScroll = completeSectionScroll(main);
+      let inHero = false;
       function syncMarquee() {
-        if (marquee) marquee.dataset.running = String(heroVisible && !document.hidden);
+        marquee.dataset.running = String(inHero && !document.hidden);
       }
-      const visibility = new IntersectionObserver(([entry]) => {
-        heroVisible = entry.intersectionRatio > 0;
-        syncMarquee();
-      }, { threshold: [0, 0.001] });
-      if (hero) visibility.observe(hero);
-      document.addEventListener("visibilitychange", syncMarquee);
 
-      const scrollMotion = gsap.context((scope) => {
-        if (hero && !played.has(hero)) {
-          played.add(hero);
-          const words = hero.querySelectorAll("[data-hero-word]");
-          const lastWord = words[words.length - 1];
-          gsap.timeline({ defaults: { ease: "power3.out" } })
-            .fromTo(hero.querySelector("[data-hero-reveal]"),
-              { opacity: 0.15, y: 11 },
-              { opacity: 1, y: 0, duration: 0.4, clearProps: "opacity,transform" })
-            .fromTo(words, { opacity: 0.35, y: 8 },
-              { opacity: 1, y: 0, duration: 0.28, stagger: 0.09, clearProps: "opacity,transform" }, 0.15)
-            .to(lastWord, { x: -1.6, duration: 0.035, ease: "steps(1)" }, 0.75)
-            .to(lastWord, { x: 1, duration: 0.04, ease: "steps(1)" })
-            .to(lastWord, { x: 0, duration: 0.065, clearProps: "transform" });
-        }
-
-        for (const heading of main.querySelectorAll("[data-word-heading]")) {
-          if (played.has(heading)) continue;
-
-          ScrollTrigger.create({
-            trigger: heading,
-            start: "top 86%",
-            once: true,
-            onEnter: scope.add(null, () => {
-              played.add(heading);
-              if (heading.closest("section")?.matches(":focus-visible")) return;
-
-              gsap.fromTo(heading.querySelectorAll("[data-word]"), { opacity: 0.64, y: 11 }, {
-                opacity: 1,
-                y: 0,
-                duration: 0.42,
-                stagger: 0.055,
-                ease: "power3.out",
-                clearProps: "opacity,transform",
-              });
-            }),
-          });
-        }
-
-      }, main);
-
-      const running = new Map();
-      const groups = [...main.querySelectorAll("[data-motion-entrance]")].filter((item) => !played.has(item));
-      const stopObserving = window.IntersectionObserver && Element.prototype.animate && inView(groups, (item) => {
-        played.add(item);
-        if (item.matches(":focus-within") || item.closest("section")?.matches(":focus-visible")) return;
-
-        const stagger = (Number(item.dataset.motionEntrance) % 3) || 0;
-        const controls = animate(item, { opacity: [0.74, 1], transform: ["translateY(10px)", "translateY(0)"] }, {
-          duration: 0.38,
-          delay: stagger * 0.04,
-          ease: [0.22, 1, 0.36, 1],
+      context.add("enter", (element) => {
+        if (revealed.current.has(element)) return;
+        revealed.current.add(element);
+        const targets = element === hero
+          ? hero.querySelectorAll("[data-hero-reveal], [data-hero-word]")
+          : element.querySelectorAll("[data-word]");
+        gsap.fromTo(targets, { y: 5, opacity: 0.78 }, {
+          y: 0, opacity: 1, duration: 0.32, stagger: 0.04, ease: "power2.out", clearProps: "transform,opacity",
         });
-        running.set(item, controls);
-        controls.finished.then(() => {
-          running.delete(item);
-          item.style.removeProperty("opacity");
-          item.style.removeProperty("transform");
-        });
-      }, { amount: 0.18 });
-
-      function cancelEntrance(item) {
-        running.get(item)?.cancel();
-        running.delete(item);
-        item.style.removeProperty("opacity");
-        item.style.removeProperty("transform");
-      }
-
-      function revealFocused(event) {
-        const item = event.target.closest("[data-motion-entrance]");
-        if (item) cancelEntrance(item);
-      }
-
-      main.addEventListener("focusin", revealFocused);
-
-      let active = true;
-      document.fonts?.ready.then(() => {
-        if (!active) return;
-        lenis.resize();
-        ScrollTrigger.refresh();
       });
-
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.target === hero) {
+            inHero = entry.intersectionRatio > 0;
+            syncMarquee();
+          }
+          if (entry.intersectionRatio > 0) {
+            context.enter(entry.target);
+            if (entry.target !== hero) observer.unobserve(entry.target);
+          }
+        }
+      }, { threshold: [0, 0.01] });
+      observer.observe(hero);
+      main.querySelectorAll("[data-word-heading]").forEach((heading) => observer.observe(heading));
+      document.addEventListener("visibilitychange", syncMarquee);
       return () => {
-        active = false;
-        main.removeEventListener("focusin", revealFocused);
-        main.removeEventListener("portfolio:dialog-opening", settleBeforeDialog);
-        document.removeEventListener("click", settleBeforeAnchor);
-        stopObserving?.();
-        for (const item of running.keys()) cancelEntrance(item);
-        visibility.disconnect();
+        stopScroll();
+        observer.disconnect();
         document.removeEventListener("visibilitychange", syncMarquee);
-        if (marquee) delete marquee.dataset.running;
-        scrollMotion.revert();
-        gsap.ticker.remove(tick);
-        unsubscribe();
-        lenis.destroy();
+        delete marquee.dataset.running;
       };
-    }
-
-    let stop;
-    function syncPreference() {
-      stop?.();
-      stop = preference.matches ? undefined : start();
-    }
-
-    preference.addEventListener("change", syncPreference);
-    syncPreference();
-    return () => {
-      preference.removeEventListener("change", syncPreference);
-      stop?.();
-    };
-  }, [rootId]);
+    });
+    return () => media.revert();
+  }, []);
 
   return null;
 }

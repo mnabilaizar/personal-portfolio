@@ -6,12 +6,12 @@ import { motion } from "motion/react";
 import styles from "./CertificateGallery.module.css";
 import useReducedMotionPreference from "./useReducedMotionPreference";
 
-const fullDate = new Intl.DateTimeFormat("id-ID", {
+const fullDate = new Intl.DateTimeFormat("en-US", {
   dateStyle: "long",
   timeZone: "UTC",
 });
 
-const monthAndYear = new Intl.DateTimeFormat("id-ID", {
+const monthAndYear = new Intl.DateTimeFormat("en-US", {
   month: "long",
   year: "numeric",
   timeZone: "UTC",
@@ -120,15 +120,15 @@ export default function CertificateGallery({ certificates, children }) {
   }
 
   if (certificates.length === 0) {
-    return <>{children}<p className={styles.empty}>Belum ada sertifikat.</p></>;
+    return <>{children}<p className={styles.empty}>No certificates yet.</p></>;
   }
 
   return (
     <div className={styles.gallery}>
       {children}
-      <ul className={styles.list} aria-label="Daftar sertifikat" role="list">
+      <ul className={styles.list} aria-label="Certificates" role="list">
         {certificates.map((certificate, index) => {
-          const sourceLabel = certificate.verificationUrl ? "Verifikasi sertifikat" : "Buka dokumen asli";
+          const sourceLabel = certificate.verificationUrl ? "Verify certificate" : "Open original document";
 
           return (
             <li className={styles.record} key={certificate.id} data-motion-entrance={index}>
@@ -142,7 +142,7 @@ export default function CertificateGallery({ certificates, children }) {
                     type="button"
                     className={styles.media}
                     aria-haspopup="dialog"
-                    aria-label={`Lihat sertifikat ${certificate.title}`}
+                    aria-label={`Preview ${certificate.title}`}
                     whileTap={press}
                     transition={hoverTransition}
                     onClick={(event) => openViewer(event, certificate.id)}
@@ -155,7 +155,7 @@ export default function CertificateGallery({ certificates, children }) {
                       alt=""
                     />
                     <span className={styles.previewLabel} aria-hidden="true">
-                      Lihat sertifikat <span className="link-arrow" data-direction="external" />
+                      Preview <span className="link-arrow" data-direction="external" />
                     </span>
                   </motion.button>
                 )}
@@ -172,12 +172,12 @@ export default function CertificateGallery({ certificates, children }) {
                           type="button"
                           className={styles.action}
                           aria-haspopup="dialog"
-                          aria-label={`Lihat sertifikat ${certificate.title}`}
+                          aria-label={`Preview ${certificate.title}`}
                           whileTap={press}
                           transition={hoverTransition}
                           onClick={(event) => openViewer(event, certificate.id)}
                         >
-                          Lihat sertifikat
+                          Preview
                         </motion.button>
                       )}
                       {(certificate.verificationUrl || certificate.documentUrl) && (
@@ -225,7 +225,7 @@ export default function CertificateGallery({ certificates, children }) {
                   </p>
                 </div>
                 <button type="button" className={styles.control} ref={closeRef} onClick={closeViewer}>
-                  Tutup
+                  Close
                 </button>
               </div>
 
@@ -233,7 +233,7 @@ export default function CertificateGallery({ certificates, children }) {
                 <div className={styles.preview}>
                   {previewState !== "loaded" && (
                     <p className={styles.previewStatus} role="status">
-                      {previewState === "error" ? "Pratinjau gagal dimuat." : "Memuat pratinjau…"}
+                      {previewState === "error" ? "Couldn’t load the preview." : "Loading preview…"}
                     </p>
                   )}
                   <Image
@@ -242,7 +242,7 @@ export default function CertificateGallery({ certificates, children }) {
                     width={activeCertificate.thumbnail.width}
                     height={activeCertificate.thumbnail.height}
                     sizes="(max-width: 800px) 90vw, 770px"
-                    alt={activeCertificate.thumbnail.alt || `Pratinjau ${activeCertificate.title}`}
+                    alt={activeCertificate.thumbnail.alt || `Preview of ${activeCertificate.title}`}
                     onLoad={() => setPreviewState("loaded")}
                     onError={() => setPreviewState("error")}
                     data-status={previewState}
@@ -259,7 +259,7 @@ export default function CertificateGallery({ certificates, children }) {
                       rel="noopener noreferrer"
                       data-viewer-link="documentUrl"
                     >
-                      Buka dokumen asli
+                      Open original document
                     </a>
                   )}
                   {activeCertificate.verificationUrl && (
@@ -269,23 +269,23 @@ export default function CertificateGallery({ certificates, children }) {
                       rel="noopener noreferrer"
                       data-viewer-link="verificationUrl"
                     >
-                      Verifikasi sertifikat
+                      Verify certificate
                     </a>
                   )}
                 </div>
               )}
 
               {viewableCertificates.length > 1 && (
-                <nav className={styles.viewerNav} aria-label="Navigasi sertifikat">
+                <nav className={styles.viewerNav} aria-label="Certificate navigation">
                   <button type="button" className={styles.control} onClick={() => moveViewer(-1)}>
-                    Sebelumnya
+                    Previous
                   </button>
                   <p className={styles.viewerPosition} aria-live="polite" aria-atomic="true">
                     <span className={styles.srOnly}>{activeCertificate.title}. </span>
-                    {activeIndex + 1} dari {viewableCertificates.length}
+                    {activeIndex + 1} of {viewableCertificates.length}
                   </p>
                   <button type="button" className={styles.control} onClick={() => moveViewer(1)}>
-                    Berikutnya
+                    Next
                   </button>
                 </nav>
               )}

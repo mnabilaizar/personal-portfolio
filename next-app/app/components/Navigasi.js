@@ -130,7 +130,7 @@ export default function Navigasi({ items }) {
 
   return (
     <header className={styles.header} ref={headerRef}>
-      <nav className={styles.navigasi} aria-label="Navigasi utama">
+      <nav className={styles.navigasi} aria-label="Main navigation">
         <span className={styles.current}>{items.find(({ id }) => id === activeId)?.label}</span>
         <button
           type="button"
@@ -140,7 +140,7 @@ export default function Navigasi({ items }) {
           onClick={() => setIsOpen((open) => !open)}
           ref={toggleRef}
         >
-          {isOpen ? "Tutup" : "Menu"}
+          {isOpen ? "Close" : "Menu"}
         </button>
 
         <ul id={menuId} className={styles.tautan} data-open={isOpen} data-lenis-prevent>

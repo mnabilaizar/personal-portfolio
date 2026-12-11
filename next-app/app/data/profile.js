@@ -1,45 +1,48 @@
 export const navigation = [
   {
     id: "home",
-    label: "Beranda"
+    label: "Home"
   },
   {
     id: "tentang",
-    label: "Tentang"
+    label: "About"
   },
   {
     id: "proyek",
-    label: "Proyek"
+    label: "Projects"
   },
   {
     id: "kemampuan",
-    label: "Kemampuan"
+    label: "Tech Stack"
   },
   {
     id: "pengalaman",
-    label: "Pengalaman"
+    label: "Experience"
   },
   {
     id: "sertifikat",
-    label: "Sertifikat"
+    label: "Certificates"
   },
   {
     id: "kontak",
-    label: "Kontak"
+    label: "Contact"
   }
 ];
 
 export const profile = {
   name: "Muhammad Nabil Aizar Ramadhan",
   nickname: "Izar",
-  academic: "Mahasiswa Sistem dan Teknologi Informasi ITB",
-  focus: "Analisis Data · Pengembangan Web",
-  about: ["Saya kuliah di program Sistem dan Teknologi Informasi, Institut Teknologi Bandung. Saya tertarik pada data science dan analisis data, terutama cara mengolah data untuk menjawab pertanyaan yang konkret.", "Di bidang pengembangan web, saya sedang memimpin pengerjaan situs Reenergize untuk SRE UI. Saya ikut membangun frontend dan backend bersama tim."],
+  academic: "Information Systems and Technology student at ITB",
+  focus: "Data Analysis · Web Development",
+  about: [
+    "I study Information Systems and Technology at Institut Teknologi Bandung. I’m interested in data science and analysis, especially how to frame a question that data can answer.",
+    "I also build websites. I currently lead the team developing the Reenergize event and competition website for SRE UI."
+  ],
   education: [
     {
       institution: "Institut Teknologi Bandung",
-      program: "Sistem dan Teknologi Informasi",
-      period: "2025–sekarang"
+      program: "Information Systems and Technology",
+      period: "2025–present"
     },
     {
       institution: "SMA Negeri 1 Surakarta",
@@ -48,15 +51,15 @@ export const profile = {
   ],
   currentProject: {
     name: "Reenergize",
-    organization: "Society of Renewable Energy Universitas Indonesia (SRE UI)",
+    organization: "Society of Renewable Energy, Universitas Indonesia (SRE UI)",
     role: "Development Lead & Full-Stack Developer",
-    status: "Dalam pengembangan",
-    description: "Saya memegang tanggung jawab utama atas pengembangan situs acara dan kompetisi Reenergize. Bersama tim, saya mengerjakan antarmuka yang digunakan pengunjung dan bagian backend yang mendukungnya."
+    status: "In development",
+    description: "I lead development of the website for the Reenergize event and competition. I work alongside my team on both the interface visitors use and the backend that powers it."
   },
   skills: [
     {
-      label: "Pemrograman",
-      context: "Python untuk pengolahan data. Java dan C melengkapi dasar pemrograman saya.",
+      label: "Programming",
+      context: "I use Python to process data and practice programming fundamentals in Java and C.",
       tools: [
         ["Python", "python"],
         ["Java", "java"],
@@ -64,16 +67,16 @@ export const profile = {
       ]
     },
     {
-      label: "Data dan basis data",
-      context: "SQL untuk kueri basis data serta Jupyter untuk analisis berbasis notebook.",
+      label: "Data and databases",
+      context: "I query databases with SQL and explore data in Jupyter notebooks.",
       tools: [
         ["SQL", "sql"],
         ["Jupyter", "jupyter"]
       ]
     },
     {
-      label: "Pengembangan web",
-      context: "Saya membangun portofolio ini dengan React dan Next.js, menggunakan JavaScript dan CSS untuk interaksi serta tata letak.",
+      label: "Web development",
+      context: "I built this portfolio with React and Next.js, using JavaScript for interactions and CSS for layout.",
       tools: [
         ["HTML", "html"],
         ["CSS", "css"],
@@ -83,8 +86,8 @@ export const profile = {
       ]
     },
     {
-      label: "Alat pengembangan",
-      context: "Git dan GitHub untuk riwayat perubahan, Node.js untuk menjalankan build, dan Vercel untuk publikasi portofolio.",
+      label: "Development tools",
+      context: "I track changes with Git and GitHub, run builds with Node.js, and deploy this portfolio on Vercel.",
       tools: [
         ["Git", "git"],
         ["GitHub", "github"],
@@ -100,13 +103,13 @@ export const profile = {
       roles: [
         {
           title: "HR & Development Officer",
-          period: "Nov 2026–sekarang",
-          contribution: "Menangani kegiatan harian HR dan membantu koordinasi staf untuk acara internal."
+          period: "Nov 2026–present",
+          contribution: "Handle day-to-day HR activities and help coordinate staff for internal events."
         },
         {
           title: "Associate",
-          period: "Sep–Okt 2026",
-          contribution: "Menilai associate dan menghubungi staf untuk memperbarui data internal."
+          period: "Sep–Oct 2026",
+          contribution: "Evaluated associates and followed up with staff to update internal records."
         }
       ]
     },
@@ -116,13 +119,13 @@ export const profile = {
       roles: [
         {
           title: "Capital Catalyst Intern",
-          period: "Sep 2026–sekarang",
-          contribution: "Membantu kegiatan penggalangan dana dan usaha himpunan."
+          period: "Sep 2026–present",
+          contribution: "Support the student association’s fundraising and business activities."
         },
         {
-          title: "Liaison Officer WISOKTO",
-          period: "Okt–Nov 2026",
-          contribution: "Menghubungkan wisudawan dengan panitia sebelum dan selama acara."
+          title: "WISOKTO Liaison Officer",
+          period: "Oct–Nov 2026",
+          contribution: "Served as a point of contact between graduates and organizers before and during the event."
         }
       ]
     },
@@ -131,8 +134,8 @@ export const profile = {
       roles: [
         {
           title: "Sponsorship Staff",
-          period: "Okt 2026–sekarang",
-          contribution: "Menghubungi calon sponsor dan berkomunikasi dengan mitra acara."
+          period: "Oct 2026–present",
+          contribution: "Contact prospective sponsors and stay in touch with event partners."
         }
       ]
     },
@@ -141,8 +144,8 @@ export const profile = {
       roles: [
         {
           title: "Product Management Explorer",
-          period: "Jun 2026–sekarang",
-          contribution: "Mengikuti pelatihan tentang siklus pengembangan produk dan validasi kebutuhan pasar."
+          period: "Jun 2026–present",
+          contribution: "Take part in training on the product development cycle and how to validate market needs."
         }
       ]
     },
@@ -152,7 +155,7 @@ export const profile = {
         {
           title: "Sponsorship & Fundraising Staff",
           period: "Nov 2025–Jan 2026",
-          contribution: "Berkoordinasi dengan mitra eksternal dan menegosiasikan dukungan sponsor."
+          contribution: "Coordinated with external partners and negotiated sponsorship support."
         }
       ]
     }

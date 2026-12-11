@@ -38,7 +38,7 @@ export default function Home() {
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }} />
-    <a className="skip-link" href="#portfolio-main">Lewati navigasi</a>
+    <a className="skip-link" href="#portfolio-main">Skip to main content</a>
     <Navigasi items={navigation} />
     <main id="portfolio-main" tabIndex={-1}>
       <ContentEntrance />
@@ -54,18 +54,18 @@ export default function Home() {
           </h1>
           <p className={styles.academic}>{profile.academic}</p>
           <p className={styles.focus}>{profile.focus}</p>
-          <a className={styles.cta} href="#kontak">Hubungi saya <span className="link-arrow" data-direction="down" aria-hidden="true" /></a>
+          <a className={styles.cta} href="#kontak">Contact me <span className="link-arrow" data-direction="down" aria-hidden="true" /></a>
         </div>
       </section>
 
-      <Section id="tentang" title="Tentang saya">
+      <Section id="tentang" title="About me">
         <div className={styles.aboutGrid}>
           <div className={styles.introduction}>
             <p className={styles.lead}>{profile.about[0]}</p>
             <p>{profile.about[1]}</p>
           </div>
           <div className={styles.education}>
-            <h3>Pendidikan</h3>
+            <h3>Education</h3>
             {profile.education.map((e) => <div key={e.institution}>
               <h4>{e.institution}</h4>
               {e.program && <p>{e.program}</p>}
@@ -75,7 +75,7 @@ export default function Home() {
         </div>
       </Section>
 
-      <Section id="proyek" title="Proyek pilihan">
+      <Section id="proyek" title="Featured project">
         <article className={styles.project} data-motion-entrance="0">
           <div>
             <p className={styles.status}><span aria-hidden="true" />{project.status}</p>
@@ -85,12 +85,12 @@ export default function Home() {
           <div className={styles.projectRole}>
             <h4>{project.role}</h4>
             <p>{project.description}</p>
-            <ul className={styles.scope} aria-label="Lingkup kontribusi"><li>Frontend</li><li>Backend</li></ul>
+            <ul className={styles.scope} aria-label="Areas of contribution"><li>Frontend</li><li>Backend</li></ul>
           </div>
         </article>
       </Section>
 
-      <Section id="kemampuan" title="Kemampuan">
+      <Section id="kemampuan" title="Tech Stack">
         <div className={styles.skillGrid}>{profile.skills.map((group) => <article key={group.label}>
           <h3>{group.label}</h3>
           <ul className={styles.tools}>{group.tools.map(([label, icon]) => <li key={icon}>
@@ -100,7 +100,7 @@ export default function Home() {
         </article>)}</div>
       </Section>
 
-      <Section id="pengalaman" title="Pengalaman">
+      <Section id="pengalaman" title="Experience">
         <div className={styles.experience}>{profile.experience.map((org) => <article key={org.organization}>
           <div><h3>{org.organization}</h3>{org.division && <p className={styles.division}>{org.division}</p>}</div>
           <div className={styles.roles}>{org.roles.map((role) => <div key={role.title}>
@@ -109,14 +109,14 @@ export default function Home() {
         </article>)}</div>
       </Section>
 
-      <Section id="sertifikat" title="Sertifikat"><CertificateGallery certificates={certificates} /></Section>
+      <Section id="sertifikat" title="Certificates"><CertificateGallery certificates={certificates} /></Section>
 
-      <Section id="kontak" title="Kontak">
-        <p className={styles.contactLead}>Mari terhubung.</p>
+      <Section id="kontak" title="Contact">
+        <p className={styles.contactLead}>Let’s connect.</p>
         <ul className={styles.contacts}>{profile.contacts.map(({ label, url }) => <li key={label}>
           <a href={url} target="_blank" rel="noopener noreferrer">{label}<span aria-hidden="true" className="link-arrow" data-direction="external" /></a>
         </li>)}</ul>
-        <footer className={styles.footer}><span>{profile.name}</span><a href="#home">Kembali ke atas <span aria-hidden="true">↑</span></a></footer>
+        <footer className={styles.footer}><span>{profile.name}</span><a href="#home">Back to top <span aria-hidden="true">↑</span></a></footer>
       </Section>
     </main>
   </>;

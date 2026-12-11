@@ -13,7 +13,7 @@ export default function HeroPortrait() {
       </div>
     </div>
     <div className={styles.subject}>
-      <Image src="/portrait/izar-subjek.webp" alt="Muhammad Nabil Aizar Ramadhan mengenakan kacamata hitam." fill sizes="(max-width: 640px) 100vw, 650px" preload />
+      <Image src="/portrait/izar-subjek.webp" alt="Muhammad Nabil Aizar Ramadhan wearing sunglasses." fill sizes="(max-width: 640px) 100vw, 650px" preload />
     </div>
   </div>;
 }

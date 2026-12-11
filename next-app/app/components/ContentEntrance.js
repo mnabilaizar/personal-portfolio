@@ -14,7 +14,7 @@ export default function ContentEntrance({ rootId = "portfolio-main" }) {
 
   useEffect(() => {
     const main = document.getElementById(rootId);
-    if (!main) return;
+    if (!main || !window.IntersectionObserver) return;
 
     const preference = window.matchMedia(reducedMotionQuery);
     const played = revealed.current;
@@ -47,36 +47,33 @@ export default function ContentEntrance({ rootId = "portfolio-main" }) {
       document.addEventListener("click", settleBeforeAnchor);
       main.addEventListener("portfolio:dialog-opening", settleBeforeDialog);
 
+      const hero = main.querySelector("#home");
+      const marquee = hero?.querySelector("[data-marquee]");
+      let heroVisible = false;
+      function syncMarquee() {
+        if (marquee) marquee.dataset.running = String(heroVisible && !document.hidden);
+      }
+      const visibility = new IntersectionObserver(([entry]) => {
+        heroVisible = entry.intersectionRatio > 0;
+        syncMarquee();
+      }, { threshold: [0, 0.001] });
+      if (hero) visibility.observe(hero);
+      document.addEventListener("visibilitychange", syncMarquee);
+
       const scrollMotion = gsap.context((scope) => {
-        const hero = main.querySelector("#home");
-        if (hero) {
-          const type = hero.querySelector("[data-hero-type]");
-          const track = hero.querySelector("[data-hero-track]");
-          const portrait = hero.querySelector("[data-hero-reveal]");
-
-          if (!played.has(hero)) {
-            played.add(hero);
-            gsap.timeline({ defaults: { ease: "power3.out" } })
-              .fromTo(portrait, { opacity: 0.58, clipPath: "inset(0 8% 0 8%)" }, {
-                opacity: 1, clipPath: "inset(0 0% 0 0%)", duration: 0.66, clearProps: "opacity,clipPath",
-              })
-              .fromTo(hero.querySelectorAll("[data-hero-line]"), { opacity: 0.62, y: 14 }, {
-                opacity: 1, y: 0, duration: 0.46, stagger: 0.06, clearProps: "opacity,transform",
-              }, 0.07);
-          }
-
-          gsap.timeline({
-            defaults: { ease: "none" },
-            scrollTrigger: {
-              trigger: hero,
-              start: 0,
-              end: () => `+=${Math.min(hero.offsetHeight * 0.49, 410)}`,
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
-          })
-            .to(type, { x: () => -Math.min(hero.clientWidth * 0.12, 120) }, 0)
-            .to(track, { y: -24 }, 0);
+        if (hero && !played.has(hero)) {
+          played.add(hero);
+          const words = hero.querySelectorAll("[data-hero-word]");
+          const lastWord = words[words.length - 1];
+          gsap.timeline({ defaults: { ease: "power3.out" } })
+            .fromTo(hero.querySelector("[data-hero-reveal]"),
+              { opacity: 0.15, y: 11 },
+              { opacity: 1, y: 0, duration: 0.4, clearProps: "opacity,transform" })
+            .fromTo(words, { opacity: 0.35, y: 8 },
+              { opacity: 1, y: 0, duration: 0.28, stagger: 0.09, clearProps: "opacity,transform" }, 0.15)
+            .to(lastWord, { x: -1.6, duration: 0.035, ease: "steps(1)" }, 0.75)
+            .to(lastWord, { x: 1, duration: 0.04, ease: "steps(1)" })
+            .to(lastWord, { x: 0, duration: 0.065, clearProps: "transform" });
         }
 
         for (const heading of main.querySelectorAll("[data-word-heading]")) {
@@ -102,28 +99,6 @@ export default function ContentEntrance({ rootId = "portfolio-main" }) {
           });
         }
 
-        main.querySelectorAll("[data-about-entrance]").forEach((item, index) => {
-          if (played.has(item)) return;
-
-          ScrollTrigger.create({
-            trigger: item,
-            start: "top 91%",
-            once: true,
-            onEnter: scope.add(null, () => {
-              played.add(item);
-              if (item.matches(":focus-within")) return;
-
-              gsap.fromTo(item, { opacity: 0.65, y: 18 }, {
-                opacity: 1,
-                y: 0,
-                delay: 0.16 + index * 0.09,
-                duration: 0.5,
-                ease: "power3.out",
-                clearProps: "opacity,transform",
-              });
-            }),
-          });
-        });
       }, main);
 
       const running = new Map();
@@ -174,6 +149,9 @@ export default function ContentEntrance({ rootId = "portfolio-main" }) {
         document.removeEventListener("click", settleBeforeAnchor);
         stopObserving?.();
         for (const item of running.keys()) cancelEntrance(item);
+        visibility.disconnect();
+        document.removeEventListener("visibilitychange", syncMarquee);
+        if (marquee) delete marquee.dataset.running;
         scrollMotion.revert();
         gsap.ticker.remove(tick);
         unsubscribe();

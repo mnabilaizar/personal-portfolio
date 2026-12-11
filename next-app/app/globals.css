@@ -1,14 +1,14 @@
 :root {
   color-scheme: dark;
-  --canvas: #141915;
-  --paper: #1c241e;
-  --hero-field: #222d24;
-  --ink: #f4f2e7;
-  --muted: #c2cbbf;
-  --accent: #c9dfa2;
-  --accent-hover: #e0edc6;
-  --line: #3a493d;
-  --link-rule: #899987;
+  --canvas: #090909;
+  --paper: #141414;
+  --hero-field: #202020;
+  --ink: #f5f5f5;
+  --muted: #c4c4c4;
+  --accent: #f0f0f0;
+  --accent-hover: #ffffff;
+  --line: #373737;
+  --link-rule: #959595;
   --gutter: clamp(1.25rem, 5vw, 4.5rem);
   --page-width: 76rem;
   --header-height: 4.5rem;
@@ -28,7 +28,7 @@
 
 html {
   scrollbar-gutter: stable;
-  scroll-padding-top: calc(var(--header-height) + 1.25rem);
+  scroll-padding-top: 0;
 }
 
 body {
@@ -78,24 +78,6 @@ a {
 
 .skip-link:focus {
   transform: translateY(0);
-}
-
-.brand-mark {
-  display: inline-grid;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  place-items: center start;
-  color: var(--ink);
-  font-size: 1.35rem;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.025em;
-  text-decoration: none;
-  transition: color var(--feedback) var(--ease-out);
-}
-
-.brand-mark:hover {
-  color: var(--accent);
 }
 
 .link-arrow {

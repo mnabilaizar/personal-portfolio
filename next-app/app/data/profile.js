@@ -1,66 +1,98 @@
+export const navigation = [
+  {
+    id: "home",
+    label: "Beranda"
+  },
+  {
+    id: "tentang",
+    label: "Tentang"
+  },
+  {
+    id: "proyek",
+    label: "Proyek"
+  },
+  {
+    id: "kemampuan",
+    label: "Kemampuan"
+  },
+  {
+    id: "pengalaman",
+    label: "Pengalaman"
+  },
+  {
+    id: "sertifikat",
+    label: "Sertifikat"
+  },
+  {
+    id: "kontak",
+    label: "Kontak"
+  }
+];
+
 export const profile = {
   name: "Muhammad Nabil Aizar Ramadhan",
   nickname: "Izar",
-  monogram: "NA",
-  portfolioYear: 2026,
-  about: "I’m interested in data science, data analysis, and web development.",
-  currentProject: {
-    name: "Reenergize",
-    organization: "SRE UI",
-    role: "Development Lead & Full-Stack Developer",
-    status: "In development",
-    description: "I lead development of the event and competition website, working on both the frontend and backend alongside my team.",
-  },
+  academic: "Mahasiswa Sistem dan Teknologi Informasi ITB",
+  focus: "Analisis Data · Pengembangan Web",
+  about: ["Saya kuliah di program Sistem dan Teknologi Informasi, Institut Teknologi Bandung. Saya tertarik pada data science dan analisis data, terutama cara mengolah data untuk menjawab pertanyaan yang konkret.", "Di bidang pengembangan web, saya sedang memimpin pengerjaan situs Reenergize untuk SRE UI. Saya ikut membangun frontend dan backend bersama tim."],
   education: [
     {
       institution: "Institut Teknologi Bandung",
-      program: "Information Systems and Technology",
-      from: "2025",
-      to: "2029",
-      estimatedGraduation: true,
-      gpa: "3.64 / 4.00",
+      program: "Sistem dan Teknologi Informasi",
+      period: "2025–sekarang"
     },
     {
       institution: "SMA Negeri 1 Surakarta",
-      from: "2022",
-      to: "2025",
-    },
+      period: "2022–2025"
+    }
   ],
+  currentProject: {
+    name: "Reenergize",
+    organization: "Society of Renewable Energy Universitas Indonesia (SRE UI)",
+    role: "Development Lead & Full-Stack Developer",
+    status: "Dalam pengembangan",
+    description: "Saya memegang tanggung jawab utama atas pengembangan situs acara dan kompetisi Reenergize. Bersama tim, saya mengerjakan antarmuka yang digunakan pengunjung dan bagian backend yang mendukungnya."
+  },
   skills: [
     {
-      label: "Programming and databases",
+      label: "Pemrograman",
+      context: "Python untuk pengolahan data. Java dan C melengkapi dasar pemrograman saya.",
       tools: [
-        { name: "Python", icon: "python" },
-        { name: "SQL", icon: "sql" },
-        { name: "C", icon: "c" },
-        { name: "Java", icon: "java" },
-      ],
+        ["Python", "python"],
+        ["Java", "java"],
+        ["C", "c"]
+      ]
     },
     {
-      label: "Web development",
+      label: "Data dan basis data",
+      context: "SQL untuk kueri basis data serta Jupyter untuk analisis berbasis notebook.",
       tools: [
-        { name: "HTML", icon: "html" },
-        { name: "CSS", icon: "css" },
-        { name: "JavaScript", icon: "javascript" },
-        { name: "React", icon: "react" },
-        { name: "Next.js", icon: "nextjs" },
-        { name: "GitHub", icon: "github" },
-      ],
+        ["SQL", "sql"],
+        ["Jupyter", "jupyter"]
+      ]
     },
     {
-      label: "Data analysis and ERP",
+      label: "Pengembangan web",
+      context: "Saya membangun portofolio ini dengan React dan Next.js, menggunakan JavaScript dan CSS untuk interaksi serta tata letak.",
       tools: [
-        { name: "Microsoft Excel", icon: "excel" },
-        { name: "Jupyter Notebooks", icon: "jupyter" },
-        { name: "Tableau", icon: "tableau" },
-        { name: "Odoo ERP", icon: "odoo" },
-      ],
+        ["HTML", "html"],
+        ["CSS", "css"],
+        ["JavaScript", "javascript"],
+        ["React", "react"],
+        ["Next.js", "nextjs"]
+      ]
     },
+    {
+      label: "Alat pengembangan",
+      context: "Git dan GitHub untuk riwayat perubahan, Node.js untuk menjalankan build, dan Vercel untuk publikasi portofolio.",
+      tools: [
+        ["Git", "git"],
+        ["GitHub", "github"],
+        ["Node.js", "nodejs"],
+        ["Vercel", "vercel"]
+      ]
+    }
   ],
-  languages: {
-    Indonesian: "native",
-    English: "fluent",
-  },
   experience: [
     {
       organization: "Inkubator IT",
@@ -68,101 +100,71 @@ export const profile = {
       roles: [
         {
           title: "HR & Development Officer",
-          start: "2026-11",
-          highlights: [
-            "Help run day-to-day HR activities and coordinate staff for internal events.",
-          ],
+          period: "Nov 2026–sekarang",
+          contribution: "Menangani kegiatan harian HR dan membantu koordinasi staf untuk acara internal."
         },
         {
           title: "Associate",
-          start: "2026-09",
-          end: "2026-10",
-          highlights: [
-            "Assessed associates.",
-            "Contacted staff to collect information and update the internal database.",
-          ],
+          period: "Sep–Okt 2026",
+          contribution: "Menilai associate dan menghubungi staf untuk memperbarui data internal."
+        }
+      ]
+    },
+    {
+      organization: "HMIF ITB",
+      division: "Himpunan Mahasiswa Informatika Institut Teknologi Bandung",
+      roles: [
+        {
+          title: "Capital Catalyst Intern",
+          period: "Sep 2026–sekarang",
+          contribution: "Membantu kegiatan penggalangan dana dan usaha himpunan."
         },
-      ],
+        {
+          title: "Liaison Officer WISOKTO",
+          period: "Okt–Nov 2026",
+          contribution: "Menghubungkan wisudawan dengan panitia sebelum dan selama acara."
+        }
+      ]
     },
     {
       organization: "ARKAVIDIA 11.0",
       roles: [
         {
           title: "Sponsorship Staff",
-          start: "2026-10",
-          highlights: [
-            "Help contact prospective sponsors and communicate with event partners.",
-          ],
-        },
-      ],
-    },
-    {
-      organization: "HMIF ITB",
-      division: "Himpunan Mahasiswa Informatika ITB",
-      description: "ITB’s student association for Informatics and Information Systems and Technology.",
-      roles: [
-        {
-          title: "Capital Catalyst Intern",
-          start: "2026-09",
-          highlights: [
-            "Support fundraising and business initiatives for the association.",
-          ],
-        },
-        {
-          title: "Liaison Officer WISOKTO",
-          start: "2026-10",
-          end: "2026-11",
-          highlights: [
-            "Coordinated communication between graduating students and the organizing committee before and during the event.",
-          ],
-        },
-      ],
+          period: "Okt 2026–sekarang",
+          contribution: "Menghubungi calon sponsor dan berkomunikasi dengan mitra acara."
+        }
+      ]
     },
     {
       organization: "GDGoC ITB",
       roles: [
         {
           title: "Product Management Explorer",
-          type: "Training",
-          start: "2026-06",
-          highlights: [
-            "Study the product development cycle, ways to validate market demand, and product management frameworks.",
-          ],
-        },
-      ],
+          period: "Jun 2026–sekarang",
+          contribution: "Mengikuti pelatihan tentang siklus pengembangan produk dan validasi kebutuhan pasar."
+        }
+      ]
     },
     {
       organization: "EXPO TOGA",
       roles: [
         {
           title: "Sponsorship & Fundraising Staff",
-          start: "2025-11",
-          end: "2026-01",
-          highlights: [
-            "Worked with external partners and negotiated sponsorship support for EXPO TOGA.",
-          ],
-        },
-      ],
-    },
+          period: "Nov 2025–Jan 2026",
+          contribution: "Berkoordinasi dengan mitra eksternal dan menegosiasikan dukungan sponsor."
+        }
+      ]
+    }
   ],
   contacts: [
     {
-      label: "GitHub",
-      icon: "/technology/github.svg",
-      url: "https://github.com/mnabilaizar",
-    },
-    {
       label: "LinkedIn",
-      icon: "/social/linkedin.svg",
-      url: "https://www.linkedin.com/in/muhammad-nabil-aizar-ramadhan-3210b638b/",
+      url: "https://www.linkedin.com/in/muhammad-nabil-aizar-ramadhan-3210b638b/"
     },
     {
-      label: "Instagram",
-      icon: "/social/instagram.svg",
-      url: "https://www.instagram.com/mnabilaizar/",
-    },
-  ],
-  interests: {
-    musicArtists: ["Oasis", "The Beatles", "Deep Purple", "Led Zeppelin", "Daniel Caesar", "Rex Orange County", "Queen"],
-  },
+      label: "GitHub",
+      url: "https://github.com/mnabilaizar"
+    }
+  ]
 };

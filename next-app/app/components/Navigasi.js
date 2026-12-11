@@ -6,7 +6,7 @@ import styles from "./Navigasi.module.css";
 const mobileQuery = "(max-width: 820px)";
 const menuId = "navigasi-utama";
 
-export default function Navigasi({ items, wordmark }) {
+export default function Navigasi({ items }) {
   const homeId = items[0].id;
   const [activeId, setActiveId] = useState(homeId);
   const [isOpen, setIsOpen] = useState(false);
@@ -130,16 +130,8 @@ export default function Navigasi({ items, wordmark }) {
 
   return (
     <header className={styles.header} ref={headerRef}>
-      <nav className={styles.navigasi} aria-label="Main navigation">
-        <a
-          href={"#" + homeId}
-          className="brand-mark"
-          aria-label={`${wordmark}, home`}
-          onClick={(event) => followAnchor(event, homeId)}
-        >
-          {wordmark}
-        </a>
-
+      <nav className={styles.navigasi} aria-label="Navigasi utama">
+        <span className={styles.current}>{items.find(({ id }) => id === activeId)?.label}</span>
         <button
           type="button"
           className={styles.toggle}
@@ -148,8 +140,7 @@ export default function Navigasi({ items, wordmark }) {
           onClick={() => setIsOpen((open) => !open)}
           ref={toggleRef}
         >
-          <span className={styles.toggleIcon} aria-hidden="true" />
-          {isOpen ? "Close" : "Menu"}
+          {isOpen ? "Tutup" : "Menu"}
         </button>
 
         <ul id={menuId} className={styles.tautan} data-open={isOpen} data-lenis-prevent>

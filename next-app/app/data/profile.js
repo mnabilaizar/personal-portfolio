@@ -74,16 +74,19 @@ export const profile = {
       ]
     },
     {
-      label: "Data & Databases",
+      label: "Data & Analytics",
       tools: [
         ["SQL", "sql"],
         ["Jupyter", "jupyter"],
+        ["pandas", "pandas"],
+        ["NumPy", "numpy"],
+        ["Matplotlib", "matplotlib"],
         ["Excel", "excel"],
         ["Tableau", "tableau"]
       ]
     },
     {
-      label: "Web",
+      label: "Web Development",
       tools: [
         ["HTML", "html"],
         ["CSS", "css"],
@@ -95,10 +98,11 @@ export const profile = {
       ]
     },
     {
-      label: "Tools",
+      label: "Tools & Platforms",
       tools: [
         ["Git", "git"],
         ["GitHub", "github"],
+        ["Figma", "figma"],
         ["Vercel", "vercel"],
         ["Odoo", "odoo"]
       ]

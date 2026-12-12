@@ -149,11 +149,8 @@ export default function Navigasi({ items }) {
         <span aria-hidden="true" />
       </button>
       <div popover="auto" id={markId} className={styles.markPopover} role="region" aria-labelledby={markId + "-title"}>
-        <div className={styles.markHeading}>
-          <h2 id={markId + "-title"}>Behind the mark</h2>
-          <button type="button" popoverTarget={markId} popoverTargetAction="hide" aria-label="Close behind the mark">×</button>
-        </div>
-        <p>MNA stands for Muhammad, Nabil, and Aizar. I see the break in the diagonal as a reminder that progress comes in small steps. The infinity-like shape reflects how I learn, build, and refine in cycles.</p>
+        <h2 id={markId + "-title"}>MNA</h2>
+        <p>Muhammad, Nabil, and Aizar.</p>
       </div>
       <nav className={styles.navigasi} aria-label="Main navigation">
         <span className={styles.current}>{items.find(({ id }) => id === activeId)?.label}</span>

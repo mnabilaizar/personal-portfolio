@@ -21,11 +21,18 @@ export default function SectionReveals({ children }) {
       hero.dataset.visible = "";
       return () => delete hero.dataset.visible;
     });
+    function updateDocumentVisibility() {
+      content.toggleAttribute("data-tab-hidden", document.hidden);
+    }
+    document.addEventListener("visibilitychange", updateDocumentVisibility);
+    updateDocumentVisibility();
 
     return () => {
       stopReveals();
       stopHero();
+      document.removeEventListener("visibilitychange", updateDocumentVisibility);
       delete hero.dataset.visible;
+      content.removeAttribute("data-tab-hidden");
     };
   }, [reducedMotion]);
 

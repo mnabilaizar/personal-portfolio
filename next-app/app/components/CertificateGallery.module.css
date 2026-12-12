@@ -69,6 +69,7 @@
   overflow-wrap: break-word;
 }
 .carouselNav { display: flex; align-items: center; justify-content: flex-end; gap: .3rem; border-top: 1px solid var(--line); margin-top: .75rem; padding-top: .5rem; }
+.carouselNav[data-available="false"] { visibility: hidden; }
 .carouselNav > span { margin-right: .6rem; font-variant-numeric: tabular-nums; }
 .carouselNav button { display: grid; place-content: center; width: 44px; height: 44px; background: transparent; color: var(--ink); border: 0; border-radius: 50%; cursor: pointer; }
 .carouselNav button:hover { background: #202020; }

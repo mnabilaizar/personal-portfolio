@@ -256,7 +256,8 @@ export default function CertificateGallery({ certificates, children }) {
           })}
         </ul>
       </div>
-      {canScroll && <div className={styles.carouselNav} role="group" aria-label="Certificate carousel controls" onKeyDown={handleCarouselKeyDown}>
+      {certificates.length > 1 && <div className={styles.carouselNav} data-available={canScroll}
+        role="group" aria-label="Certificate carousel controls" onKeyDown={handleCarouselKeyDown}>
         <span className={styles.viewerPosition} aria-live="polite" aria-atomic="true">
           <span className={styles.srOnly}>First visible certificate </span>{position + 1} / {certificates.length}
         </span>

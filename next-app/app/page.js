@@ -80,6 +80,7 @@ export default function Home() {
           <span className={styles.heroOrnament} aria-hidden="true" />
           <p className={styles.academic}>{profile.academic}</p>
           <p className={styles.focus + " " + styles.goldText}>{profile.focus}</p>
+          <a className={styles.cta} href="#contact">Contact <span className="link-arrow" data-direction="down" aria-hidden="true" /></a>
         </div>
       </section>
 

@@ -28,27 +28,22 @@
 .heroCopy {
   --word-stagger: 65ms;
   --word-rise: 340ms;
-  --sweep-start: calc(var(--intro-duration) + var(--word-rise) + (var(--word-count) - 1) * var(--word-stagger) + 40ms);
+  --sweep-start: calc(var(--intro-duration) + var(--word-rise) + (var(--word-count) - 1) * var(--word-stagger) + 320ms);
   position: relative; display: grid; justify-items: center; text-align: center;
 }
 .hero h1 {
   max-width: 100%; margin: 0 0 clamp(.85rem, 2svh, 1.35rem);
   font-size: clamp(2.35rem, 5.25vw, 5rem); line-height: 1.04;
-  font-weight: 600; letter-spacing: -.054em; text-wrap: balance;
+  font-weight: 600; letter-spacing: -.054em; text-wrap: balance; color: #eeeae5;
 }
 .wordMask {
   display: inline-block; overflow: clip; vertical-align: top;
   padding: .055em .035em; margin: -.055em -.035em;
 }
-.nameWord { display: inline-block; color: #eeeae5; }
+.nameWord { display: inline-block; }
 .heroOrnament {
-  position: relative; width: 4.25rem; height: 1px; overflow: hidden;
+  width: 4.25rem; height: 1px;
   margin-bottom: .8rem; background: linear-gradient(to right, transparent, #80663a, transparent);
-}
-.heroOrnament::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(90deg, transparent 24%, #fff6dd 49%, #eac574 60%, transparent 79%);
-  transform: translateX(-100%);
 }
 .academic { font-size: clamp(.96rem,1.2vw,1.06rem); line-height: 1.35; }
 .focus { margin-top: .4rem; font-size: clamp(.96rem,1.1vw,1.08rem); font-weight: 500; }
@@ -79,9 +74,16 @@
     animation: monogram-sweep 360ms ease-in-out both;
   }
   .artwork::before { animation: hero-light 12s var(--intro-duration) ease-in-out infinite paused; }
-  .heroOrnament { animation: ornament-in 440ms var(--sweep-start) ease-out backwards; }
-  .heroOrnament::after { animation: ornament-sweep 6.8s var(--sweep-start) ease-in-out infinite paused; }
-  .hero[data-visible] .artwork::before, .hero[data-visible] .heroOrnament::after { animation-play-state: running; }
+  @supports (background-clip: text) {
+    .hero h1 {
+      background: linear-gradient(104deg, transparent 4%, rgb(249 224 179 / 50%) 30%, #f1ca8d 50%, rgb(249 224 179 / 50%) 70%, transparent 96%) -50% 0 / 31% 100% no-repeat #eeeae5;
+      background-clip: text;
+      color: transparent;
+      animation: name-scan 9s var(--sweep-start) linear infinite paused;
+    }
+  }
+  :global(#portfolio-main):not([data-tab-hidden]) .hero[data-visible] h1,
+  :global(#portfolio-main):not([data-tab-hidden]) .hero[data-visible] .artwork::before { animation-play-state: running; }
   .nameWord {
     animation: word-rise var(--word-rise) calc(var(--intro-duration) + var(--index) * var(--word-stagger)) var(--ease-out) backwards;
   }
@@ -93,8 +95,10 @@
   0%, 100% { opacity: .65; transform: translateX(var(--light-start, -5%)); }
   50% { opacity: 1; transform: translateX(var(--light-end, 5%)) scaleX(1.08); }
 }
-@keyframes ornament-in { from { opacity: 0; } }
-@keyframes ornament-sweep { 0% { transform: translateX(-100%); } 31%, 100% { transform: translateX(100%); } }
+@keyframes name-scan {
+  0% { background-position-x: -50%; }
+  33.3333%, 100% { background-position-x: 150%; }
+}
 @keyframes word-rise { from { transform: translateY(115%); } to { transform: none; } }
 @keyframes section-in { from { opacity: .58; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes intro-out {
@@ -125,7 +129,7 @@
   }
 }
 @media (forced-colors: active) {
-  .nameWord, .heading, .goldText { background: none; color: CanvasText; }
+  .hero h1, .heading, .goldText { background: none; color: CanvasText; }
 }
 .aboutGrid {
   display: grid; grid-template-areas: "heading photo" "intro photo" "education photo" "actions photo";
@@ -163,22 +167,22 @@
 .tools, .contacts { list-style: none; margin: 0; padding: 0; }
 .skillGrid {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(2rem, 3.4vw, 3rem) clamp(2rem, 6vw, 5.5rem);
+  gap: clamp(2.6rem, 4.6vw, 4rem) clamp(2.75rem, 7vw, 6.5rem);
 }
 .skillGrid article, .experience article { min-width: 0; --reveal-delay: 45ms; }
 .skillGrid article:nth-child(even), .experience article:nth-child(even) { --reveal-delay: 95ms; }
 .skillGrid article:nth-child(n+3) { --reveal-delay: 135ms; }
 .skillGrid article:nth-child(4) { --reveal-delay: 175ms; }
 .skillGrid h3 {
-  display: flex; align-items: center; gap: 1rem; margin-bottom: 1.7rem;
-  font-size: clamp(1.1rem, 1.6vw, 1.35rem); letter-spacing: -.02em; font-weight: 500;
+  margin-bottom: 1.35rem;
+  font-size: 1.03rem; font-weight: 600;
 }
-.skillGrid h3::after { content: ""; flex: 1; height: 1px; background: linear-gradient(to right, #353535, #1d1d1d); }
-.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 5rem), 1fr)); gap: 1.25rem .9rem; }
-.tools li { display: grid; justify-items: start; align-content: start; min-width: 0; gap: .65rem; font-size: .94rem; line-height: 1.35; overflow-wrap: anywhere; }
+.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 4.9rem), 1fr)); gap: 1.4rem .85rem; }
+.tools li { display: grid; justify-items: center; align-content: start; min-width: 0; gap: .6rem; font-size: .9rem; line-height: 1.35; text-align: center; overflow-wrap: anywhere; }
 .techIcon { display: inline-grid; place-items: center; width: 2rem; height: 2rem; flex: none; }
 .techIcon img { width: 100%; height: 100%; object-fit: contain; }
 .techIcon img[src$="/odoo.svg"] { width: 145%; max-width: none; justify-self: start; }
+.techIcon img[src$="/pandas.svg"] { padding: .17rem; border-radius: .35rem; background: #f2f0f5; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .techIcon { transition: transform 160ms var(--ease-out); }
   .tools li:hover .techIcon { transform: translateY(-2px) scale(1.04); }
@@ -260,16 +264,20 @@ a.download:is(:hover, :focus-visible) { background: #29241b; border-color: #ecd4
 }
 .contacts li:first-child .tooltip { left: 0; transform: none; }
 .contacts a:is(:hover, :focus-visible) .tooltip { visibility: visible; }
-.section[id="contact"] { display: grid; }
-.section[id="contact"] .container { display: flex; flex-direction: column; }
-.section[id="contact"] .contacts { padding-bottom: 2rem; }
+.section:is([id="certificates"], [id="contact"]) { min-height: 0; }
+.section[id="certificates"] { padding-bottom: clamp(2.5rem, 5vw, 4.5rem); }
+.section[id="contact"] { padding-block: 0 clamp(1.6rem, 4vw, 2.75rem); scroll-margin-top: 6rem; }
+.section[id="contact"] .heading { font-size: clamp(1.65rem, 3vw, 2rem); margin-bottom: 1rem; }
 .footer {
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .75rem;
-  border-top: 1px solid var(--line); margin-top: auto; padding-top: .75rem; font-size: .83rem;
+  border-top: 1px solid var(--line); margin-top: clamp(1.5rem, 3vw, 2.6rem); padding-top: .65rem; font-size: .83rem;
 }
 .footer > span { grid-column: 2; text-align: center; }
 .footer a { grid-column: 3; justify-self: end; display:inline-flex; align-items:center; gap: .4rem; min-height: 44px; }
 .notFound { display:grid; min-height:100svh; align-content:center; justify-items:start; }
+@media (max-width: 820px) {
+  .skillGrid { grid-template-columns: 1fr; }
+}
 @media (max-width: 640px) {
   .hero { min-height: max(100dvh, 39rem); padding-bottom: clamp(1.5rem, 6svh, 3.6rem); }
   .landscape, .subject { width: min(100vw, 48svh, 28rem); top: max(4.8rem, 10.6%); }
@@ -290,7 +298,7 @@ a.download:is(:hover, :focus-visible) { background: #29241b; border-color: #ecd4
   .aboutPortrait img { object-position: 50% 66%; transform: none; }
   .project { grid-template-columns: 1fr; gap: 1.8rem; }
   .section[id="tech-stack"] { --edge-light: .02; }
-  .skillGrid { grid-template-columns: 1fr; gap: 2.1rem; }
+  .skillGrid { gap: 2.2rem; }
   .skillGrid h3 { margin-bottom: 1rem; }
   .tools { grid-template-columns: repeat(auto-fill, minmax(4.3rem, 1fr)); gap: 1rem .65rem; }
   .tools li { gap: .45rem; }

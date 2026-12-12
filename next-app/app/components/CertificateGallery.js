@@ -192,11 +192,7 @@ export default function CertificateGallery({ certificates, children }) {
 
             return (
               <li className={styles.record} key={certificate.id}>
-                <motion.div
-                  className={styles.recordInner}
-                  whileHover={reduceMotion ? undefined : { y: -2 }}
-                  transition={hoverTransition}
-                >
+                <div className={styles.recordInner}>
                   {certificate.thumbnail && (
                     <motion.button
                       type="button"
@@ -254,7 +250,7 @@ export default function CertificateGallery({ certificates, children }) {
                       </div>
                     </div>
                   </div>
-                </motion.div>
+                </div>
               </li>
             );
           })}

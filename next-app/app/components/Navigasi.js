@@ -1,15 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
+import useReducedMotionPreference from "./useReducedMotionPreference";
 import styles from "./Navigasi.module.css";
 
 const mobileQuery = "(max-width: 820px)";
 const menuId = "navigasi-utama";
+const markId = "behind-the-mark";
 
 export default function Navigasi({ items }) {
   const homeId = items[0].id;
   const [activeId, setActiveId] = useState(homeId);
   const [isOpen, setIsOpen] = useState(false);
+  const reduceMotion = useReducedMotionPreference();
   const headerRef = useRef(null);
   const toggleRef = useRef(null);
 
@@ -140,6 +144,17 @@ export default function Navigasi({ items }) {
 
   return (
     <header className={styles.header} ref={headerRef}>
+      <button type="button" className={styles.mark} popoverTarget={markId}
+        aria-label="Behind the mark" onClick={() => setIsOpen(false)}>
+        <span aria-hidden="true" />
+      </button>
+      <div popover="auto" id={markId} className={styles.markPopover} role="region" aria-labelledby={markId + "-title"}>
+        <div className={styles.markHeading}>
+          <h2 id={markId + "-title"}>Behind the mark</h2>
+          <button type="button" popoverTarget={markId} popoverTargetAction="hide" aria-label="Close behind the mark">×</button>
+        </div>
+        <p>MNA stands for Muhammad, Nabil, and Aizar. I see the break in the diagonal as a reminder that progress comes in small steps. The infinity-like shape reflects how I learn, build, and refine in cycles.</p>
+      </div>
       <nav className={styles.navigasi} aria-label="Main navigation">
         <span className={styles.current}>{items.find(({ id }) => id === activeId)?.label}</span>
         <button
@@ -161,6 +176,9 @@ export default function Navigasi({ items }) {
                 aria-current={activeId === id ? "location" : undefined}
                 onClick={(event) => followAnchor(event, id)}
               >
+                  {activeId === id && <motion.span aria-hidden="true" className={styles.activeIndicator}
+                    layoutId={reduceMotion ? undefined : "active-section"}
+                    transition={{ layout: { duration: .24, ease: [0.22, 1, 0.36, 1] } }} />}
                 {label}
               </a>
             </li>

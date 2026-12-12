@@ -11,10 +11,22 @@ export default function SectionReveals({ children }) {
   useEffect(() => {
     if (reducedMotion || !window.IntersectionObserver) return;
 
-    const targets = Array.from(main.current.querySelectorAll("[data-reveal]:not([data-entered])"));
-    return inView(targets, (target) => {
+    const content = main.current;
+    const targets = Array.from(content.querySelectorAll("[data-reveal]:not([data-entered])"));
+    const stopReveals = inView(targets, (target) => {
       target.dataset.entered = "";
     });
+    const hero = content.querySelector("#home");
+    const stopHero = inView(hero, () => {
+      hero.dataset.visible = "";
+      return () => delete hero.dataset.visible;
+    });
+
+    return () => {
+      stopReveals();
+      stopHero();
+      delete hero.dataset.visible;
+    };
   }, [reducedMotion]);
 
   return <main id="portfolio-main" tabIndex={-1} ref={main}>{children}</main>;

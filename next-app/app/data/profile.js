@@ -41,8 +41,8 @@ export const profile = {
   academic: "Information Systems and Technology student at ITB",
   focus: "Data Science & Web Development",
   about: [
-    "I study Information Systems and Technology at Institut Teknologi Bandung (ITB), with a focus on data science and web development. My coursework includes programming, databases, and data analysis.",
-    "I lead development of the Reenergize event and competition website for SRE UI. I helped map the site’s user flows and now build the frontend and backend with my team."
+    "I study Information Systems and Technology at Institut Teknologi Bandung (ITB). I’m interested in data science and web development, and my coursework covers programming, databases, and data analysis.",
+    "I lead development of the Reenergize website for SRE UI’s event and competition. I helped map the site’s user flows and contribute to both the frontend and backend alongside my team."
   ],
   education: [
     {
@@ -89,9 +89,7 @@ export const profile = {
         ["CSS", "css"],
         ["React", "react"],
         ["Next.js", "nextjs"],
-        ["Node.js", "nodejs"]
-      ],
-      libraries: [
+        ["Node.js", "nodejs"],
         ["Motion", "motion"],
         ["Embla Carousel", "embla"]
       ]
@@ -172,9 +170,9 @@ export const profile = {
   ],
   contacts: [
     {
-      label: "Email",
-      icon: "/social/email.svg",
-      url: "mailto:mnabilaizar@gmail.com"
+      label: "GitHub",
+      icon: "/technology/github.svg",
+      url: "https://github.com/mnabilaizar"
     },
     {
       label: "LinkedIn",
@@ -182,9 +180,9 @@ export const profile = {
       url: "https://www.linkedin.com/in/muhammad-nabil-aizar-ramadhan-3210b638b/"
     },
     {
-      label: "GitHub",
-      icon: "/technology/github.svg",
-      url: "https://github.com/mnabilaizar"
+      label: "Email",
+      icon: "/social/email.svg",
+      url: "mailto:mnabilaizar@gmail.com"
     }
   ]
 };

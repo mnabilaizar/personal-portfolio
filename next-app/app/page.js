@@ -20,14 +20,29 @@ function Section({ id, title, layout = "", children }) {
   </section>;
 }
 
-function TechnologyList({ items, secondary = false }) {
-  return <ul className={secondary ? styles.libraries : styles.tools} aria-label={secondary ? "Supporting libraries" : undefined}>
+function TechnologyList({ items }) {
+  return <ul className={styles.tools}>
     {items.map(([label, icon]) => <li key={icon}>
       <span className={styles.techIcon}>
         <Image src={"/technology/" + icon + ".svg"} width={32} height={32} alt="" unoptimized />
       </span>
       {label}
     </li>)}
+  </ul>;
+}
+
+function ContactLinks({ compact = false }) {
+  return <ul className={styles.contacts + (compact ? " " + styles.compactContacts : "")}>
+    {profile.contacts.map(({ label, icon, url }) => {
+      const isExternal = url.startsWith("https:");
+      return <li key={label}>
+        <a href={url} aria-label={compact ? label : undefined}
+          target={isExternal ? "_blank" : undefined} rel={isExternal ? "noopener noreferrer" : undefined}>
+          <Image src={icon} width={20} height={20} alt="" unoptimized />
+          <span className={compact ? styles.tooltip : undefined} aria-hidden={compact || undefined}>{label}</span>
+        </a>
+      </li>;
+    })}
   </ul>;
 }
 
@@ -51,8 +66,8 @@ export default function Home() {
     <SectionReveals>
       <section id="home" tabIndex={-1} className={styles.hero} aria-labelledby="nama">
         <HeroPortrait />
-        <div className={styles.heroCopy}>
-          <h1 id="nama" aria-label={profile.name} style={{ "--word-count": nameWords.length }}>
+        <div className={styles.heroCopy} style={{ "--word-count": nameWords.length }}>
+          <h1 id="nama" aria-label={profile.name}>
             <span aria-hidden="true">{nameWords.map((word, index) => (
               <Fragment key={index}>
                 {index > 0 && " "}
@@ -62,9 +77,9 @@ export default function Home() {
               </Fragment>
             ))}</span>
           </h1>
+          <span className={styles.heroOrnament} aria-hidden="true" />
           <p className={styles.academic}>{profile.academic}</p>
           <p className={styles.focus + " " + styles.goldText}>{profile.focus}</p>
-          <a className={styles.cta} href="#contact">Contact me <span className="link-arrow" data-direction="down" aria-hidden="true" /></a>
         </div>
       </section>
 
@@ -84,6 +99,15 @@ export default function Home() {
             <p>{e.period}</p>
             {e.gpa && <p>GPA {e.gpa}</p>}
           </div>)}
+        </div>
+        <div className={styles.aboutActions} data-reveal>
+          <ContactLinks compact />
+          {hasCv
+            ? <a className={styles.download} href="/cv.pdf" download>Download CV</a>
+            : <div className={styles.cvPending}>
+                <button className={styles.download} type="button" disabled aria-describedby="cv-status">Download CV</button>
+                <span id="cv-status">CV coming soon</span>
+              </div>}
         </div>
       </Section>
 
@@ -105,34 +129,30 @@ export default function Home() {
         <div className={styles.skillGrid}>{profile.skills.map((group) => <article key={group.label} data-reveal>
           <h3>{group.label}</h3>
           <TechnologyList items={group.tools} />
-          {group.libraries && <TechnologyList items={group.libraries} secondary />}
         </article>)}</div>
       </Section>
 
       <Section id="experience" title="Experience">
         <div className={styles.experience}>{profile.experience.map((org) => <article key={org.organization} data-reveal>
-          <div><h3>{org.organization}</h3>{org.division && <p className={styles.division}>{org.division}</p>}</div>
-          <div className={styles.roles}>{org.roles.map((role) => <div className={styles.role} key={role.title}>
-            <h4>{role.title}</h4>
-            <span className={styles.period}>{role.period}</span>
+          <div className={styles.organization}>
+            <h3>{org.organization}</h3>
+            {org.division && <p className={styles.division}>{org.division}</p>}
+          </div>
+          {org.roles.map((role) => <details className={styles.role} key={role.title} data-reveal>
+            <summary>
+              <span className={styles.roleTitle}>{role.title}</span>
+              <span className={styles.period}>{role.period}</span>
+              <span className={styles.chevron} aria-hidden="true" />
+            </summary>
             <p>{role.contribution}</p>
-          </div>)}</div>
+          </details>)}
         </article>)}</div>
       </Section>
 
       <Section id="certificates" title="Certificates"><CertificateGallery certificates={certificates} /></Section>
 
       <Section id="contact" title="Contact">
-        <div className={styles.contactActions}>
-          <ul className={styles.contacts}>{profile.contacts.map(({ label, icon, url }) => <li key={label}>
-            <a href={url} aria-label={label === "Email" ? "Email " + url.slice(7) : label + " profile"}
-              target={url.startsWith("https:") ? "_blank" : undefined} rel={url.startsWith("https:") ? "noopener noreferrer" : undefined}>
-              <Image src={icon} width={20} height={20} alt="" unoptimized />
-              <span className={styles.tooltip} aria-hidden="true">{label === "Email" ? url.slice(7) : label}</span>
-            </a>
-          </li>)}</ul>
-          {hasCv && <a className={styles.download} href="/cv.pdf" download="Muhammad-Nabil-Aizar-Ramadhan-CV.pdf">Download CV</a>}
-        </div>
+        <ContactLinks />
         <footer className={styles.footer}><span>{profile.name}</span><a href="#home">Back to top <span aria-hidden="true">↑</span></a></footer>
       </Section>
     </SectionReveals>

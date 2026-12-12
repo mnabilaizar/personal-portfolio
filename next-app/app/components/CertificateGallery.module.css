@@ -24,12 +24,26 @@
 .record {
   /* Include the trailing gutter in every slide so Embla can measure a full loop. */
   flex: 0 0 calc((100% + var(--gap)) / var(--cards));
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   padding-inline-end: var(--gap);
 }
-.recordInner { padding-block: 4px; }
+.recordInner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin-block: 8px 12px;
+  padding: .6rem .6rem .15rem;
+  border: 1px solid #33302b;
+  border-radius: .7rem;
+  background: #151413;
+  box-shadow: 0 7px 20px #0007;
+}
+.recordInner:focus-within { border-color: #a18b66; }
 .media {
   display: block;
+  flex: none;
   position: relative;
   overflow: hidden;
   width: 100%;
@@ -46,7 +60,7 @@
 .previewLabel { position: absolute; inset: 0; display: grid; place-content: center; font-size: .84rem; opacity: 0; background: #000b; }
 .previewLabel :global(.link-arrow) { display: none; }
 .media:is(:focus-visible,:hover) .previewLabel { opacity: 1; }
-.credential { min-width: 0; padding-top: .9rem; }
+.credential { display: flex; flex: 1; flex-direction: column; min-width: 0; padding-top: .9rem; }
 .credentialTitle {
   margin-bottom: .4rem;
   font-size: 1rem;
@@ -166,10 +180,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .recordInner { transition: transform 220ms var(--ease-out), border-color 220ms ease; }
+  .gallery[data-entered] .recordInner { animation: card-arrival 380ms 110ms var(--ease-out) backwards; }
+  .recordInner:focus-within { transform: translateY(-4px); }
   .previewLabel { transition: opacity 160ms ease-out; }
   .media img { transition: transform 210ms var(--ease-out); }
   .media:focus-visible img { transform: scale(1.025); }
   @media (hover: hover) {
+    .recordInner:hover { transform: translateY(-4px); border-color: #665943; }
     .media:hover img { transform: scale(1.025); }
   }
 
@@ -181,6 +199,7 @@
     transform: scale(0.98);
   }
 }
+@keyframes card-arrival { from { opacity: .75; translate: 0 5px; } }
 
 @keyframes viewer-enter {
   from {

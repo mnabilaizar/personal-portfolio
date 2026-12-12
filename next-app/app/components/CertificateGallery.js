@@ -62,7 +62,7 @@ export default function CertificateGallery({ certificates, children }) {
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport || certificates.length < 2) return;
-    const carousel = EmblaCarousel(viewport, { align: "start", loop: true, duration: reduceMotion ? 0 : 22 });
+    const carousel = EmblaCarousel(viewport, { align: "start", loop: true, duration: reduceMotion ? 0 : 24 });
     carouselRef.current = carousel;
     viewport.dataset.ready = "true";
     function sync() {
@@ -83,7 +83,12 @@ export default function CertificateGallery({ certificates, children }) {
       event.preventDefault();
       clearTimeout(wheelTimer);
       wheelTimer = setTimeout(() => { distance = 0; moved = false; }, 150);
-      distance += event.deltaX * (event.deltaMode === 1 ? 16 : 1);
+      if (distance * event.deltaX < 0) {
+        distance = 0;
+        moved = false;
+      }
+      const unit = event.deltaMode === 2 ? viewport.clientWidth : event.deltaMode === 1 ? 16 : 1;
+      distance += event.deltaX * unit;
       if (!moved && Math.abs(distance) >= 28) {
         moved = true;
         if (distance > 0) carousel.scrollNext(reduceMotion);
@@ -104,6 +109,14 @@ export default function CertificateGallery({ certificates, children }) {
   const activeIndex = viewableCertificates.findIndex(({ id }) => id === activeId);
   const activeCertificate = viewableCertificates[activeIndex];
   const press = reduceMotion ? undefined : { scale: 0.98 };
+
+  function handleCarouselKeyDown(event) {
+    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    if (event.key === "ArrowLeft") carouselRef.current?.scrollPrev(reduceMotion);
+    else carouselRef.current?.scrollNext(reduceMotion);
+  }
 
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -247,7 +260,7 @@ export default function CertificateGallery({ certificates, children }) {
           })}
         </ul>
       </div>
-      {canScroll && <div className={styles.carouselNav}>
+      {canScroll && <div className={styles.carouselNav} role="group" aria-label="Certificate carousel controls" onKeyDown={handleCarouselKeyDown}>
         <span className={styles.viewerPosition} aria-live="polite" aria-atomic="true">
           <span className={styles.srOnly}>First visible certificate </span>{position + 1} / {certificates.length}
         </span>

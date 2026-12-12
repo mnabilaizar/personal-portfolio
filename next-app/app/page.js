@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { Fragment } from "react";
 import Image from "next/image";
 import Navigasi from "./components/Navigasi";
 import HeroPortrait from "./components/HeroPortrait";
@@ -32,6 +33,7 @@ function TechnologyList({ items, secondary = false }) {
 
 export default function Home() {
   const project = profile.currentProject;
+  const nameWords = profile.name.split(" ");
   const hasCv = existsSync(join(process.cwd(), "public", "cv.pdf"));
   const person = {
     "@context": "https://schema.org", "@type": "Person", name: profile.name,
@@ -50,9 +52,18 @@ export default function Home() {
       <section id="home" tabIndex={-1} className={styles.hero} aria-labelledby="nama">
         <HeroPortrait />
         <div className={styles.heroCopy}>
-          <h1 id="nama">{profile.name}</h1>
+          <h1 id="nama" aria-label={profile.name} style={{ "--word-count": nameWords.length }}>
+            <span aria-hidden="true">{nameWords.map((word, index) => (
+              <Fragment key={index}>
+                {index > 0 && " "}
+                <span className={styles.wordMask} style={{ "--index": index }}>
+                  <span className={styles.nameWord}>{word}</span>
+                </span>
+              </Fragment>
+            ))}</span>
+          </h1>
           <p className={styles.academic}>{profile.academic}</p>
-          <p className={styles.focus}>{profile.focus}</p>
+          <p className={styles.focus + " " + styles.goldText}>{profile.focus}</p>
           <a className={styles.cta} href="#contact">Contact me <span className="link-arrow" data-direction="down" aria-hidden="true" /></a>
         </div>
       </section>
@@ -79,9 +90,9 @@ export default function Home() {
       <Section id="projects" title="Featured project">
         <article className={styles.project}>
           <div data-reveal>
-            <p className={styles.status}><span aria-hidden="true" />{project.status}</p>
-            <h3>{project.name}</h3>
+            <h3 className={styles.goldText}>{project.name}</h3>
             <p className={styles.orgName}>{project.organization}</p>
+            <p className={styles.status}><span aria-hidden="true" />{project.status}</p>
           </div>
           <div className={styles.projectRole} data-reveal>
             <h4>{project.role}</h4>
@@ -90,7 +101,7 @@ export default function Home() {
         </article>
       </Section>
 
-      <Section id="tech-stack" title="Tech Stack" layout={styles.stack}>
+      <Section id="tech-stack" title="Tech Stack">
         <div className={styles.skillGrid}>{profile.skills.map((group) => <article key={group.label} data-reveal>
           <h3>{group.label}</h3>
           <TechnologyList items={group.tools} />

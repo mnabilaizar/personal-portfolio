@@ -39,7 +39,7 @@ export const profile = {
   name: "Muhammad Nabil Aizar Ramadhan",
   nickname: "Izar",
   academic: "Information Systems and Technology student at ITB",
-  focus: "Data Analysis · Web Development",
+  focus: "Data Science & Web Development",
   about: [
     "I study Information Systems and Technology at Institut Teknologi Bandung (ITB), with a focus on data science and web development. My coursework includes programming, databases, and data analysis.",
     "I lead development of the Reenergize event and competition website for SRE UI. I helped map the site’s user flows and now build the frontend and backend with my team."
@@ -114,7 +114,7 @@ export const profile = {
         {
           title: "HR & Development Officer",
           period: "Nov 2026–present",
-          contribution: "I help with day-to-day HR work and coordinate staff for the organization’s internal events."
+          contribution: "I coordinate staff for internal events and help with day-to-day HR operations."
         },
         {
           title: "Associate",
@@ -135,7 +135,7 @@ export const profile = {
         {
           title: "Liaison Officer WISOKTO",
           period: "Oct–Nov 2026",
-          contribution: "I was the point of contact between graduating students and the WISOKTO committee before and during the event."
+          contribution: "I handled communication between graduating students and the WISOKTO committee before and during the event."
         }
       ]
     },
@@ -145,7 +145,7 @@ export const profile = {
         {
           title: "Sponsorship Staff",
           period: "Oct 2026–present",
-          contribution: "I contact prospective sponsors for ARKAVIDIA and follow up with event partners."
+          contribution: "I reach out to prospective sponsors and follow up with event partners."
         }
       ]
     },
@@ -155,7 +155,7 @@ export const profile = {
         {
           title: "Product Management Explorer",
           period: "Jun 2026–present",
-          contribution: "I take part in product management training, studying the development cycle and how to test market demand."
+          contribution: "Through product management training, I study the product development cycle and how to test market demand."
         }
       ]
     },
@@ -165,7 +165,7 @@ export const profile = {
         {
           title: "Sponsorship & Fundraising Staff",
           period: "Nov 2025–Jan 2026",
-          contribution: "I worked with external partners to negotiate sponsorship for EXPO TOGA."
+          contribution: "I negotiated sponsorship for EXPO TOGA with external partners."
         }
       ]
     }

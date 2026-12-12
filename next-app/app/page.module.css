@@ -1,25 +1,29 @@
 .container { width: min(100% - 2 * var(--gutter), 68rem); margin-inline: auto; }
 .hero, .section { position: relative; min-height: 100svh; min-height: 100dvh; }
 .hero {
-  isolation: isolate; overflow: clip; display: grid; grid-template-rows: minmax(15rem, 1fr) auto;
-  min-height: max(100dvh, 36rem); padding: 2.8rem var(--gutter) clamp(2rem, 5.6svh, 4.5rem);
+  isolation: isolate; overflow: clip; display: grid; align-content: end;
+  min-height: max(100dvh, 44rem); padding: 0 var(--gutter) clamp(2rem, 5.4svh, 4rem);
 }
-.artwork { position: relative; min-width: 0; }
+.artwork { position: absolute; inset: 0; pointer-events: none; }
 .artwork::before {
-  content: ""; position: absolute; inset: -2rem calc(50% - 50vw) -3rem;
-  background: radial-gradient(ellipse 64% 53% at 43% 52%, #373737 0%, #2c2c2c 22%, #1c1c1c 48%, #101010 74%, var(--canvas) 100%);
-  mask-image: linear-gradient(to right, transparent, #000 16% 84%, transparent);
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 61% 44% at 46% 41%, #232323, #151515 48%, transparent 100%);
+}
+.landscape, .subject {
+  position: absolute; left: 50%; top: max(5.75rem, 10.7%); translate: -50% 0;
+  width: min(68svh, 44rem, 86vw); aspect-ratio: 1160 / 1343;
+}
+.landscape img, .subject img { object-fit: contain; }
+.landscape {
+  opacity: .54; filter: grayscale(1);
+  mask-image: linear-gradient(90deg, transparent, #000 25% 75%, transparent),
+              linear-gradient(180deg, transparent, #000 12% 62%, transparent 94%);
+  mask-composite: intersect;
 }
 .subject {
-  position: absolute; inset: 0; width: min(100%, 48rem); margin-inline: auto;
-  mask-image: linear-gradient(to bottom, #000 0% 64%, rgba(0,0,0,.86) 75%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 55%, rgb(0 0 0 / 93%) 67%, transparent 96%);
 }
-.subject img { object-fit: contain; object-position: center bottom; }
-@media (prefers-reduced-motion: no-preference) {
-  .artwork { animation: artwork-in .35s ease-out both; }
-}
-@keyframes artwork-in { from { opacity: .62; } to { opacity: 1; } }
-.heroCopy { position: relative; display: grid; justify-items: center; text-align: center; margin-top: -.65rem; }
+.heroCopy { position: relative; display: grid; justify-items: center; text-align: center; }
 .hero h1 {
   max-width: 100%; margin: 0 0 clamp(.85rem, 2svh, 1.35rem);
   font-size: clamp(2.35rem, 5.25vw, 5rem); line-height: 1.04;
@@ -35,22 +39,30 @@
 .cta:hover { text-decoration-color: currentColor; }
 
 .intro { display: none; }
-.intro img { width: clamp(5rem, 8vw, 7rem); height: auto; opacity: .4; mix-blend-mode: lighten; }
 @media (prefers-reduced-motion: no-preference) {
-  .intro[data-play] {
+  .intro {
     position: fixed; inset: 0; z-index: 30; display: grid; place-content: center;
-    padding: 1rem; background: var(--canvas); color: var(--ink); pointer-events: none;
-    animation: intro-out .65s ease-out forwards;
+    background: var(--canvas); pointer-events: none; visibility: hidden;
+    animation: intro-out 520ms ease-out;
   }
-  :global(body):has(:focus-visible) .intro { visibility: hidden; }
+  .monogram {
+    width: clamp(5rem, 8vw, 7rem); aspect-ratio: 1;
+    mask: url("/icon.png") center / contain no-repeat luminance;
+    background: linear-gradient(105deg, #808080 36%, #fff 50%, #808080 64%) 0 0 / 300% 100%;
+    animation: monogram-sweep 350ms ease-in-out both;
+  }
+  :global(body):has(:is(a, button, summary):focus-visible) .intro { opacity: 0 !important; }
 }
+@keyframes monogram-sweep { from { background-position-x: 100%; } to { background-position-x: 0%; } }
 @keyframes intro-out {
-  0%, 35% { opacity: 1; }
-  100% { opacity: 0; visibility: hidden; }
+  0%, 41% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: visible; }
 }
 
 .section {
   padding: clamp(6.1rem, 12svh, 7.7rem) 0 clamp(3.5rem, 8svh, 6rem);
+  --edge-light: .033;
+  background: radial-gradient(ellipse 24% 46% at 100% 50%, rgb(255 255 255 / var(--edge-light)), transparent);
 }
 .heading {
   width: fit-content; max-width: 100%; margin-bottom: clamp(1.9rem, 3.1vw, 2.8rem);
@@ -140,15 +152,14 @@
 .footer a { display:inline-flex; align-items:center; gap: .4rem; min-height: 44px; }
 .notFound { display:grid; min-height:100svh; align-content:center; justify-items:start; }
 @media (max-width: 640px) {
-  .hero { min-height: max(100dvh, 34rem); padding-top: 3.4rem; }
-  .subject { width: min(110vw, 53svh, 30rem); left: 50%; right: auto; transform: translateX(-50%); }
+  .hero { min-height: max(100dvh, 39rem); padding-bottom: clamp(1.5rem, 6svh, 3.6rem); }
+  .landscape, .subject { width: min(100vw, 48svh, 28rem); top: max(4.8rem, 10.6%); }
   .artwork::before {
-    inset: 0 calc(50% - 50vw) -1rem;
-    background: radial-gradient(ellipse 70% 48% at 45% 52%, #2d2d2d, #191919 50%, var(--canvas) 100%);
+    background: radial-gradient(ellipse 70% 38% at 46% 38%, #1c1c1c, transparent);
   }
   .hero h1 { font-size: clamp(2.2rem, 9.3vw, 3.1rem); }
   .academic { max-width: 19rem; }
-  .section { padding-block: 5.85rem 3.5rem; }
+  .section { --edge-light: .016; padding-block: 5.85rem 3.5rem; }
   .heading { font-size: clamp(1.7rem, 5.5vw, 2rem); margin-bottom: 1.55rem; }
   .aboutGrid { grid-template-columns: 1fr; grid-template-areas: "intro" "photo" "education"; gap: 1.55rem; }
   .aboutPortrait { width: 100%; aspect-ratio: 1.63; max-height: 19rem; }

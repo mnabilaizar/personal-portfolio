@@ -29,18 +29,9 @@ export default function Home() {
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }} />
-    <div id="portfolio-intro" className={styles.intro} aria-hidden="true" suppressHydrationWarning>
-      <Image src="/icon.png" width={104} height={104} alt="" unoptimized preload />
+    <div className={styles.intro} aria-hidden="true">
+      <span className={styles.monogram} />
     </div>
-    <script dangerouslySetInnerHTML={{ __html: `try {
-      const key = 'portfolio-intro-seen';
-      if (!sessionStorage.getItem(key)) {
-        sessionStorage.setItem(key, '1');
-        if (!location.hash && !scrollY && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          document.getElementById('portfolio-intro').dataset.play = '';
-        }
-      }
-    } catch {}` }} />
     <a className="skip-link" href="#portfolio-main">Skip to main content</a>
     <Navigasi items={navigation} />
     <main id="portfolio-main" tabIndex={-1}>
@@ -50,11 +41,11 @@ export default function Home() {
           <h1 id="nama">{profile.name}</h1>
           <p className={styles.academic}>{profile.academic}</p>
           <p className={styles.focus}>{profile.focus}</p>
-          <a className={styles.cta} href="#kontak">Contact me <span className="link-arrow" data-direction="down" aria-hidden="true" /></a>
+          <a className={styles.cta} href="#contact">Contact me <span className="link-arrow" data-direction="down" aria-hidden="true" /></a>
         </div>
       </section>
 
-      <Section id="tentang" title="About me">
+      <Section id="about" title="About me">
         <div className={styles.aboutGrid}>
           <div className={styles.introduction}>
             {profile.about.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
@@ -75,7 +66,7 @@ export default function Home() {
         </div>
       </Section>
 
-      <Section id="proyek" title="Featured project">
+      <Section id="projects" title="Featured project">
         <article className={styles.project}>
           <div>
             <p className={styles.status}><span aria-hidden="true" />{project.status}</p>
@@ -89,7 +80,7 @@ export default function Home() {
         </article>
       </Section>
 
-      <Section id="kemampuan" title="Tech Stack">
+      <Section id="tech-stack" title="Tech Stack">
         <div className={styles.skillGrid}>{profile.skills.map((group) => <article key={group.label}>
           <h3>{group.label}</h3>
           <ul className={styles.tools}>{group.tools.map(([label, icon]) => <li key={icon}>
@@ -98,7 +89,7 @@ export default function Home() {
         </article>)}</div>
       </Section>
 
-      <Section id="pengalaman" title="Experience">
+      <Section id="experience" title="Experience">
         <div className={styles.experience}>{profile.experience.map((org) => <article key={org.organization}>
           <div><h3>{org.organization}</h3>{org.division && <p className={styles.division}>{org.division}</p>}</div>
           <div className={styles.roles}>{org.roles.map((role) => <div className={styles.role} key={role.title}>
@@ -109,9 +100,9 @@ export default function Home() {
         </article>)}</div>
       </Section>
 
-      <Section id="sertifikat" title="Certificates"><CertificateGallery certificates={certificates} /></Section>
+      <Section id="certificates" title="Certificates"><CertificateGallery certificates={certificates} /></Section>
 
-      <Section id="kontak" title="Contact">
+      <Section id="contact" title="Contact">
         <div className={styles.contactActions}>
           <ul className={styles.contacts}>{profile.contacts.map(({ label, icon, url }) => <li key={label}>
             <a href={url} aria-label={label === "Email" ? "Email " + url.slice(7) : label + " profile"}

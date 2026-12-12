@@ -4,9 +4,13 @@ import styles from "../page.module.css";
 export default function HeroPortrait() {
   return (
     <div className={styles.artwork}>
+      <div className={styles.landscape} aria-hidden="true">
+        <Image src="/portrait/izar-hero.webp" alt=""
+          fill sizes="(max-width: 640px) min(100vw, 48svh, 448px), min(68svh, 704px, 86vw)" preload />
+      </div>
       <div className={styles.subject}>
         <Image src="/portrait/izar-subjek.webp" alt="Muhammad Nabil Aizar Ramadhan wearing sunglasses."
-          fill sizes="(max-width: 640px) 100vw, 640px" preload />
+          fill sizes="(max-width: 640px) min(100vw, 48svh, 448px), min(68svh, 704px, 86vw)" preload />
       </div>
     </div>
   );

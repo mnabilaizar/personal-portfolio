@@ -8,8 +8,8 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/index.html", destination: "/", permanent: true },
-      { source: "/tentang", destination: "/#tentang", permanent: true },
-      { source: "/contact", destination: "/#kontak", permanent: true },
+      { source: "/tentang", destination: "/#about", permanent: true },
+      { source: "/contact", destination: "/#contact", permanent: true },
     ];
   },
 };

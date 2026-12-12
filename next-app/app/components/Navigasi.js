@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./Navigasi.module.css";
 
+const mobileQuery = "(max-width: 820px)";
 const menuId = "navigasi-utama";
 
 export default function Navigasi({ items }) {
   const homeId = items[0].id;
   const [activeId, setActiveId] = useState(homeId);
-  const menuRef = useRef(null);
+  const [isOpen, setIsOpen] = useState(false);
   const headerRef = useRef(null);
   const toggleRef = useRef(null);
 
@@ -54,47 +55,71 @@ export default function Navigasi({ items }) {
       }
     }
 
+    function handleHashChange() {
+      const hashId = window.location.hash.slice(1);
+      const match = items.find(({ legacyId }) => legacyId && legacyId === hashId);
+      if (match) {
+        window.history.replaceState(window.history.state, "", "#" + match.id);
+        const target = document.getElementById(match.id);
+        target?.scrollIntoView({ behavior: "instant" });
+        target?.focus({ preventScroll: true });
+      }
+      scheduleUpdate();
+    }
+
     const resizeObserver = window.ResizeObserver ? new ResizeObserver(scheduleUpdate) : null;
     resizeObserver?.observe(document.body);
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate);
-    window.addEventListener("hashchange", scheduleUpdate);
-    scheduleUpdate();
+    window.addEventListener("hashchange", handleHashChange);
+    handleHashChange();
 
     return () => {
       window.cancelAnimationFrame(frame);
       resizeObserver?.disconnect();
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
-      window.removeEventListener("hashchange", scheduleUpdate);
+      window.removeEventListener("hashchange", handleHashChange);
     };
   }, [homeId, items]);
 
   useEffect(() => {
+    if (!isOpen) return;
+
+    const mobile = window.matchMedia(mobileQuery);
+
     function closeFromOutside(event) {
-      if (menuRef.current.open && !headerRef.current.contains(event.target)) {
-        menuRef.current.open = false;
+      if (!headerRef.current.contains(event.target)) {
+        setIsOpen(false);
       }
     }
 
     function closeOnEscape(event) {
-      if (event.key === "Escape" && menuRef.current.open) {
+      if (event.key === "Escape") {
         event.preventDefault();
-        menuRef.current.open = false;
+        setIsOpen(false);
         toggleRef.current.focus();
+      }
+    }
+
+    function closeOnDesktop(event) {
+      if (!event.matches) {
+        setIsOpen(false);
       }
     }
 
     document.addEventListener("pointerdown", closeFromOutside);
     document.addEventListener("focusin", closeFromOutside);
     document.addEventListener("keydown", closeOnEscape);
+    mobile.addEventListener("change", closeOnDesktop);
 
     return () => {
       document.removeEventListener("pointerdown", closeFromOutside);
       document.removeEventListener("focusin", closeFromOutside);
       document.removeEventListener("keydown", closeOnEscape);
+      mobile.removeEventListener("change", closeOnDesktop);
     };
-  }, []);
+  }, [isOpen]);
 
   function followAnchor(event, id) {
     if (
@@ -109,35 +134,38 @@ export default function Navigasi({ items }) {
     }
 
     setActiveId(id);
-    menuRef.current.open = false;
-    window.requestAnimationFrame(() => {
-      document.getElementById(id)?.focus({ preventScroll: true });
-    });
+    setIsOpen(false);
+    document.getElementById(id)?.focus({ preventScroll: true });
   }
 
   return (
     <header className={styles.header} ref={headerRef}>
-      <nav aria-label="Main navigation">
-        <details ref={menuRef} className={styles.menu}>
-          <summary ref={toggleRef} className={styles.toggle} aria-controls={menuId}>
-            <span className={styles.srOnly}>Sections, current section: </span>
-            {items.find(({ id }) => id === activeId)?.label}
-            <span className={styles.chevron} aria-hidden="true" />
-          </summary>
-          <ul id={menuId} className={styles.links}>
-            {items.map(({ id, label }) => (
-              <li key={id}>
-                <a
-                  href={"#" + id}
-                  aria-current={activeId === id ? "location" : undefined}
-                  onClick={(event) => followAnchor(event, id)}
-                >
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </details>
+      <nav className={styles.navigasi} aria-label="Main navigation">
+        <span className={styles.current}>{items.find(({ id }) => id === activeId)?.label}</span>
+        <button
+          type="button"
+          className={styles.toggle}
+          aria-expanded={isOpen}
+          aria-controls={menuId}
+          onClick={() => setIsOpen((open) => !open)}
+          ref={toggleRef}
+        >
+          {isOpen ? "Close" : "Menu"}
+        </button>
+
+        <ul id={menuId} className={styles.tautan} data-open={isOpen}>
+          {items.map(({ id, label }) => (
+            <li key={id}>
+              <a
+                href={"#" + id}
+                aria-current={activeId === id ? "location" : undefined}
+                onClick={(event) => followAnchor(event, id)}
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
       </nav>
     </header>
   );

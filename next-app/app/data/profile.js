@@ -4,27 +4,33 @@ export const navigation = [
     label: "Home"
   },
   {
-    id: "tentang",
+    id: "about",
+    legacyId: "tentang",
     label: "About"
   },
   {
-    id: "proyek",
+    id: "projects",
+    legacyId: "proyek",
     label: "Projects"
   },
   {
-    id: "kemampuan",
+    id: "tech-stack",
+    legacyId: "kemampuan",
     label: "Tech Stack"
   },
   {
-    id: "pengalaman",
+    id: "experience",
+    legacyId: "pengalaman",
     label: "Experience"
   },
   {
-    id: "sertifikat",
+    id: "certificates",
+    legacyId: "sertifikat",
     label: "Certificates"
   },
   {
-    id: "kontak",
+    id: "contact",
+    legacyId: "kontak",
     label: "Contact"
   }
 ];

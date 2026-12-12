@@ -5,6 +5,7 @@
 
 .gallery {
   min-width: 0;
+  --reveal-delay: 75ms;
 }
 
 .viewport {
@@ -30,6 +31,7 @@
 .media {
   display: block;
   position: relative;
+  overflow: hidden;
   width: 100%;
   aspect-ratio: 1.9;
   background: #dedede;
@@ -164,6 +166,13 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .previewLabel { transition: opacity 160ms ease-out; }
+  .media img { transition: transform 210ms var(--ease-out); }
+  .media:focus-visible img { transform: scale(1.025); }
+  @media (hover: hover) {
+    .media:hover img { transform: scale(1.025); }
+  }
+
   .viewer[open] {
     animation: viewer-enter 210ms var(--ease-out) both;
   }

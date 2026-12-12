@@ -41,9 +41,8 @@ export const profile = {
   academic: "Information Systems and Technology student at ITB",
   focus: "Data Analysis · Web Development",
   about: [
-    "I’m an Information Systems and Technology student at Institut Teknologi Bandung (ITB), and I’m interested in data science and web development.",
-    "I query databases with SQL and use Jupyter notebooks to explore data in Python.",
-    "I currently lead the Reenergize web team for SRE UI and contribute to both the frontend and backend."
+    "I study Information Systems and Technology at Institut Teknologi Bandung (ITB), with a focus on data science and web development. My coursework includes programming, databases, and data analysis.",
+    "I lead development of the Reenergize event and competition website for SRE UI. I helped map the site’s user flows and now build the frontend and backend with my team."
   ],
   education: [
     {
@@ -90,7 +89,9 @@ export const profile = {
         ["CSS", "css"],
         ["React", "react"],
         ["Next.js", "nextjs"],
-        ["Node.js", "nodejs"],
+        ["Node.js", "nodejs"]
+      ],
+      libraries: [
         ["Motion", "motion"],
         ["Embla Carousel", "embla"]
       ]

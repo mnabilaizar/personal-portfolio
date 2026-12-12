@@ -170,7 +170,7 @@ export default function CertificateGallery({ certificates, children }) {
   }
 
   return (
-    <div className={styles.gallery} role="region" aria-roledescription="carousel" aria-label="Certificates">
+    <div className={styles.gallery} role="region" aria-roledescription="carousel" aria-label="Certificates" data-reveal>
       {children}
       <div className={styles.viewport} ref={viewportRef} id={trackId}>
         <ul className={styles.list} role="list">

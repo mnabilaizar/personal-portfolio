@@ -3,19 +3,31 @@ import { join } from "node:path";
 import Image from "next/image";
 import Navigasi from "./components/Navigasi";
 import HeroPortrait from "./components/HeroPortrait";
+import SectionReveals from "./components/SectionReveals";
 import CertificateGallery from "./components/CertificateGallery";
 import { profile, navigation } from "./data/profile";
 import { certificates } from "./data/certificates";
 import { siteUrl } from "./data/site";
 import styles from "./page.module.css";
 
-function Section({ id, title, children }) {
+function Section({ id, title, layout = "", children }) {
   return <section id={id} className={styles.section} tabIndex={-1} aria-labelledby={id + "-title"}>
-    <div className={styles.container}>
-      <h2 className={styles.heading} id={id + "-title"}>{title}</h2>
+    <div className={styles.container + " " + layout}>
+      <h2 className={styles.heading} id={id + "-title"} data-reveal>{title}</h2>
       {children}
     </div>
   </section>;
+}
+
+function TechnologyList({ items, secondary = false }) {
+  return <ul className={secondary ? styles.libraries : styles.tools} aria-label={secondary ? "Supporting libraries" : undefined}>
+    {items.map(([label, icon]) => <li key={icon}>
+      <span className={styles.techIcon}>
+        <Image src={"/technology/" + icon + ".svg"} width={32} height={32} alt="" unoptimized />
+      </span>
+      {label}
+    </li>)}
+  </ul>;
 }
 
 export default function Home() {
@@ -34,7 +46,7 @@ export default function Home() {
     </div>
     <a className="skip-link" href="#portfolio-main">Skip to main content</a>
     <Navigasi items={navigation} />
-    <main id="portfolio-main" tabIndex={-1}>
+    <SectionReveals>
       <section id="home" tabIndex={-1} className={styles.hero} aria-labelledby="nama">
         <HeroPortrait />
         <div className={styles.heroCopy}>
@@ -45,52 +57,49 @@ export default function Home() {
         </div>
       </section>
 
-      <Section id="about" title="About me">
-        <div className={styles.aboutGrid}>
-          <div className={styles.introduction}>
-            {profile.about.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-          </div>
-          <div className={styles.aboutPortrait}>
-            <Image src="/portrait/potret-hutan.webp" alt="Izar standing with his arms folded on a forest trail."
-              fill sizes="(max-width: 640px) 90vw, (max-width: 1100px) 35vw, 370px" />
-          </div>
-          <div className={styles.education}>
-            <h3>Education</h3>
-            {profile.education.map((e) => <div key={e.institution}>
-              <h4>{e.institution}</h4>
-              {e.program && <p>{e.program}</p>}
-              <p>{e.period}</p>
-              {e.gpa && <p>GPA {e.gpa}</p>}
-            </div>)}
-          </div>
+      <Section id="about" title="About me" layout={styles.aboutGrid}>
+        <div className={styles.introduction} data-reveal>
+          {profile.about.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        </div>
+        <div className={styles.aboutPortrait} data-reveal>
+          <Image src="/portrait/potret-hutan.webp" alt="Izar standing with his arms folded on a forest trail."
+            fill sizes="(max-width: 640px) 90vw, (max-width: 1200px) 37vw, 448px" />
+        </div>
+        <div className={styles.education} data-reveal>
+          <h3>Education</h3>
+          {profile.education.map((e) => <div key={e.institution}>
+            <h4>{e.institution}</h4>
+            {e.program && <p>{e.program}</p>}
+            <p>{e.period}</p>
+            {e.gpa && <p>GPA {e.gpa}</p>}
+          </div>)}
         </div>
       </Section>
 
       <Section id="projects" title="Featured project">
         <article className={styles.project}>
-          <div>
+          <div data-reveal>
             <p className={styles.status}><span aria-hidden="true" />{project.status}</p>
             <h3>{project.name}</h3>
             <p className={styles.orgName}>{project.organization}</p>
           </div>
-          <div className={styles.projectRole}>
+          <div className={styles.projectRole} data-reveal>
             <h4>{project.role}</h4>
             <p>{project.description}</p>
           </div>
         </article>
       </Section>
 
-      <Section id="tech-stack" title="Tech Stack">
-        <div className={styles.skillGrid}>{profile.skills.map((group) => <article key={group.label}>
+      <Section id="tech-stack" title="Tech Stack" layout={styles.stack}>
+        <div className={styles.skillGrid}>{profile.skills.map((group) => <article key={group.label} data-reveal>
           <h3>{group.label}</h3>
-          <ul className={styles.tools}>{group.tools.map(([label, icon]) => <li key={icon}>
-            <span className={styles.techIcon}><Image src={"/technology/" + icon + ".svg"} width={22} height={22} alt="" unoptimized /></span>{label}
-          </li>)}</ul>
+          <TechnologyList items={group.tools} />
+          {group.libraries && <TechnologyList items={group.libraries} secondary />}
         </article>)}</div>
       </Section>
 
       <Section id="experience" title="Experience">
-        <div className={styles.experience}>{profile.experience.map((org) => <article key={org.organization}>
+        <div className={styles.experience}>{profile.experience.map((org) => <article key={org.organization} data-reveal>
           <div><h3>{org.organization}</h3>{org.division && <p className={styles.division}>{org.division}</p>}</div>
           <div className={styles.roles}>{org.roles.map((role) => <div className={styles.role} key={role.title}>
             <h4>{role.title}</h4>
@@ -115,6 +124,6 @@ export default function Home() {
         </div>
         <footer className={styles.footer}><span>{profile.name}</span><a href="#home">Back to top <span aria-hidden="true">↑</span></a></footer>
       </Section>
-    </main>
+    </SectionReveals>
   </>;
 }

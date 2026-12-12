@@ -3,13 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./Navigasi.module.css";
 
-const mobileQuery = "(max-width: 820px)";
 const menuId = "navigasi-utama";
 
 export default function Navigasi({ items }) {
   const homeId = items[0].id;
   const [activeId, setActiveId] = useState(homeId);
-  const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef(null);
   const headerRef = useRef(null);
   const toggleRef = useRef(null);
 
@@ -72,42 +71,30 @@ export default function Navigasi({ items }) {
   }, [homeId, items]);
 
   useEffect(() => {
-    if (!isOpen) return;
-
-    const mobile = window.matchMedia(mobileQuery);
-
     function closeFromOutside(event) {
-      if (!headerRef.current.contains(event.target)) {
-        setIsOpen(false);
+      if (menuRef.current.open && !headerRef.current.contains(event.target)) {
+        menuRef.current.open = false;
       }
     }
 
     function closeOnEscape(event) {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && menuRef.current.open) {
         event.preventDefault();
-        setIsOpen(false);
+        menuRef.current.open = false;
         toggleRef.current.focus();
-      }
-    }
-
-    function closeOnDesktop(event) {
-      if (!event.matches) {
-        setIsOpen(false);
       }
     }
 
     document.addEventListener("pointerdown", closeFromOutside);
     document.addEventListener("focusin", closeFromOutside);
     document.addEventListener("keydown", closeOnEscape);
-    mobile.addEventListener("change", closeOnDesktop);
 
     return () => {
       document.removeEventListener("pointerdown", closeFromOutside);
       document.removeEventListener("focusin", closeFromOutside);
       document.removeEventListener("keydown", closeOnEscape);
-      mobile.removeEventListener("change", closeOnDesktop);
     };
-  }, [isOpen]);
+  }, []);
 
   function followAnchor(event, id) {
     if (
@@ -122,7 +109,7 @@ export default function Navigasi({ items }) {
     }
 
     setActiveId(id);
-    setIsOpen(false);
+    menuRef.current.open = false;
     window.requestAnimationFrame(() => {
       document.getElementById(id)?.focus({ preventScroll: true });
     });
@@ -130,32 +117,27 @@ export default function Navigasi({ items }) {
 
   return (
     <header className={styles.header} ref={headerRef}>
-      <nav className={styles.navigasi} aria-label="Main navigation">
-        <span className={styles.current}>{items.find(({ id }) => id === activeId)?.label}</span>
-        <button
-          type="button"
-          className={styles.toggle}
-          aria-expanded={isOpen}
-          aria-controls={menuId}
-          onClick={() => setIsOpen((open) => !open)}
-          ref={toggleRef}
-        >
-          {isOpen ? "Close" : "Menu"}
-        </button>
-
-        <ul id={menuId} className={styles.tautan} data-open={isOpen}>
-          {items.map(({ id, label }) => (
-            <li key={id}>
-              <a
-                href={"#" + id}
-                aria-current={activeId === id ? "location" : undefined}
-                onClick={(event) => followAnchor(event, id)}
-              >
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
+      <nav aria-label="Main navigation">
+        <details ref={menuRef} className={styles.menu}>
+          <summary ref={toggleRef} className={styles.toggle} aria-controls={menuId}>
+            <span className={styles.srOnly}>Sections, current section: </span>
+            {items.find(({ id }) => id === activeId)?.label}
+            <span className={styles.chevron} aria-hidden="true" />
+          </summary>
+          <ul id={menuId} className={styles.links}>
+            {items.map(({ id, label }) => (
+              <li key={id}>
+                <a
+                  href={"#" + id}
+                  aria-current={activeId === id ? "location" : undefined}
+                  onClick={(event) => followAnchor(event, id)}
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
       </nav>
     </header>
   );

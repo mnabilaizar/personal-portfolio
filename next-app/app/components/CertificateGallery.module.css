@@ -8,7 +8,8 @@
 }
 
 .viewport {
-  --card-width: calc((100% - 2.5rem) / 3);
+  --cards: 3;
+  --gap: 1.25rem;
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
@@ -19,7 +20,12 @@
   padding: 0;
   list-style: none;
 }
-.record { flex: 0 0 var(--card-width); min-width: 0; margin-inline-end: 1.25rem; }
+.record {
+  /* Include the trailing gutter in every slide so Embla can measure a full loop. */
+  flex: 0 0 calc((100% + var(--gap)) / var(--cards));
+  min-width: 0;
+  padding-inline-end: var(--gap);
+}
 .recordInner { padding-block: 4px; }
 .media {
   display: block;
@@ -50,8 +56,8 @@
 .carouselNav > span { margin-right: .6rem; font-variant-numeric: tabular-nums; }
 .carouselNav button { display: grid; place-content: center; width: 44px; height: 44px; background: transparent; color: var(--ink); border: 0; border-radius: 50%; cursor: pointer; }
 .carouselNav button:hover { background: #202020; }
-@media (max-width: 1000px) { .viewport { --card-width: calc((100% - 1.25rem) / 2); } }
-@media (max-width: 639px) { .viewport { --card-width: 100%; } }
+@media (max-width: 1000px) { .viewport { --cards: 2; } }
+@media (max-width: 639px) { .viewport { --cards: 1; } }
 
 .unbroken {
   white-space: nowrap;

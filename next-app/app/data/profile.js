@@ -35,13 +35,15 @@ export const profile = {
   academic: "Information Systems and Technology student at ITB",
   focus: "Data Analysis · Web Development",
   about: [
-    "I’m an Information Systems and Technology student at Institut Teknologi Bandung (ITB), with interests in data science and web development.",
+    "I’m an Information Systems and Technology student at Institut Teknologi Bandung (ITB), and I’m interested in data science and web development.",
+    "I query databases with SQL and use Jupyter notebooks to explore data in Python.",
     "I currently lead the Reenergize web team for SRE UI and contribute to both the frontend and backend."
   ],
   education: [
     {
       institution: "Institut Teknologi Bandung",
       program: "Information Systems and Technology",
+      gpa: "3.64 / 4.00",
       period: "2025–present"
     },
     {
@@ -62,11 +64,12 @@ export const profile = {
       tools: [
         ["Python", "python"],
         ["Java", "java"],
-        ["C", "c"]
+        ["C", "c"],
+        ["JavaScript", "javascript"]
       ]
     },
     {
-      label: "Data",
+      label: "Data & Databases",
       tools: [
         ["SQL", "sql"],
         ["Jupyter", "jupyter"],
@@ -79,9 +82,11 @@ export const profile = {
       tools: [
         ["HTML", "html"],
         ["CSS", "css"],
-        ["JavaScript", "javascript"],
         ["React", "react"],
-        ["Next.js", "nextjs"]
+        ["Next.js", "nextjs"],
+        ["Node.js", "nodejs"],
+        ["Motion", "motion"],
+        ["Embla Carousel", "embla"]
       ]
     },
     {
@@ -89,7 +94,6 @@ export const profile = {
       tools: [
         ["Git", "git"],
         ["GitHub", "github"],
-        ["Node.js", "nodejs"],
         ["Vercel", "vercel"],
         ["Odoo", "odoo"]
       ]
@@ -103,12 +107,12 @@ export const profile = {
         {
           title: "HR & Development Officer",
           period: "Nov 2026–present",
-          contribution: "Help run daily HR operations and coordinate staff for internal events."
+          contribution: "I help with day-to-day HR work and coordinate staff for the organization’s internal events."
         },
         {
           title: "Associate",
           period: "Sep–Oct 2026",
-          contribution: "Assessed associates and contacted staff to update the internal database."
+          contribution: "I assessed associates and collected updates from staff for the internal database."
         }
       ]
     },
@@ -119,12 +123,12 @@ export const profile = {
         {
           title: "Capital Catalyst Intern",
           period: "Sep 2026–present",
-          contribution: "Support the student association’s fundraising and business activities."
+          contribution: "I support HMIF’s fundraising and business activities."
         },
         {
           title: "Liaison Officer WISOKTO",
           period: "Oct–Nov 2026",
-          contribution: "Kept graduating students in touch with the organizing committee before and during WISOKTO."
+          contribution: "I was the point of contact between graduating students and the WISOKTO committee before and during the event."
         }
       ]
     },
@@ -134,7 +138,7 @@ export const profile = {
         {
           title: "Sponsorship Staff",
           period: "Oct 2026–present",
-          contribution: "Contact prospective sponsors and follow up with event partners."
+          contribution: "I contact prospective sponsors for ARKAVIDIA and follow up with event partners."
         }
       ]
     },
@@ -144,7 +148,7 @@ export const profile = {
         {
           title: "Product Management Explorer",
           period: "Jun 2026–present",
-          contribution: "Study the product development cycle and how to test market demand."
+          contribution: "I take part in product management training, studying the development cycle and how to test market demand."
         }
       ]
     },
@@ -154,7 +158,7 @@ export const profile = {
         {
           title: "Sponsorship & Fundraising Staff",
           period: "Nov 2025–Jan 2026",
-          contribution: "Worked with external partners to negotiate sponsorship for EXPO TOGA."
+          contribution: "I worked with external partners to negotiate sponsorship for EXPO TOGA."
         }
       ]
     }

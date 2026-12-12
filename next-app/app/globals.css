@@ -30,14 +30,13 @@ html {
   scroll-padding-top: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html:has(#portfolio-main) { scroll-snap-type: y mandatory; }
+html, body, #portfolio-main {
+  background-color: var(--canvas);
 }
 
-#portfolio-main > section {
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
+/* These fragment targets receive programmatic focus. The interactive controls
+   keep their own visible keyboard focus rings. */
+#portfolio-main:focus, #portfolio-main > section:focus { outline: none; }
 
 #portfolio-main :is(summary, button, a) {
   scroll-margin-block: 5.5rem 1rem;

@@ -11,10 +11,19 @@ import { certificates } from "./data/certificates";
 import { siteUrl } from "./data/site";
 import styles from "./page.module.css";
 
+function RevealHeading({ text }) {
+  return <span className={styles.headingWords} aria-hidden="true">
+    {text.split(" ").map((word, index) => <Fragment key={index}>
+      {index > 0 && " "}
+      <span className={styles.wordMask} style={{ "--index": index }}><span>{word}</span></span>
+    </Fragment>)}
+  </span>;
+}
+
 function Section({ id, title, layout = "", children }) {
   return <section id={id} className={styles.section} tabIndex={-1} aria-labelledby={id + "-title"}>
     <div className={styles.container + " " + layout}>
-      <h2 className={styles.heading} id={id + "-title"} data-reveal>{title}</h2>
+      <h2 className={styles.heading} id={id + "-title"} aria-label={title} data-reveal><RevealHeading text={title} /></h2>
       {children}
     </div>
   </section>;
@@ -22,7 +31,7 @@ function Section({ id, title, layout = "", children }) {
 
 function TechnologyList({ items }) {
   return <ul className={styles.tools}>
-    {items.map(([label, icon]) => <li key={icon}>
+    {items.map(([label, icon], index) => <li key={icon} style={{ "--index": index }}>
       <span className={styles.techIcon}>
         <Image src={"/technology/" + icon + ".svg"} width={32} height={32} alt="" unoptimized />
       </span>
@@ -40,21 +49,42 @@ function ContactLinks({ compact = false }) {
           target={isExternal ? "_blank" : undefined} rel={isExternal ? "noopener noreferrer" : undefined}>
           <Image src={icon} width={20} height={20} alt="" unoptimized />
           <span className={compact ? styles.tooltip : undefined} aria-hidden={compact || undefined}>{label}</span>
+          {!compact && <span className="link-arrow" data-direction="external" aria-hidden="true" />}
         </a>
       </li>;
     })}
   </ul>;
 }
 
+function ProjectFlow() {
+  return <figure className={styles.projectVisual} data-ambient data-reveal>
+    <div className={styles.flowWindow}>
+      <div className={styles.windowBar} aria-hidden="true"><i /><i /><i /></div>
+      <div className={styles.flowBody}>
+        <svg viewBox="0 0 600 216" preserveAspectRatio="none" className={styles.flowLines} aria-hidden="true">
+          <path d="M67 47 H159 C220 47 209 108 270 108 H329 C393 108 384 170 447 170 H533" />
+          <path className={styles.flowPulse} d="M67 47 H159 C220 47 209 108 270 108 H329 C393 108 384 170 447 170 H533" />
+        </svg>
+        <ol className={styles.flowSteps}>
+          <li><span aria-hidden="true" />Competition</li>
+          <li><span aria-hidden="true" />Registration</li>
+          <li><span aria-hidden="true" />Verification</li>
+        </ol>
+      </div>
+    </div>
+    <figcaption>Competition registration flow · Concept diagram</figcaption>
+  </figure>;
+}
+
 export default function Home() {
   const project = profile.currentProject;
-  const nameWords = profile.name.split(" ");
+  const nameLines = ["Muhammad Nabil", "Aizar Ramadhan"];
   const hasCv = existsSync(join(process.cwd(), "public", "cv.pdf"));
   const person = {
     "@context": "https://schema.org", "@type": "Person", name: profile.name,
     affiliation: { "@type": "CollegeOrUniversity", name: profile.education[0].institution },
     sameAs: profile.contacts.filter(({ url }) => url.startsWith("https:")).map(({ url }) => url),
-    ...(siteUrl && { url: siteUrl.href }),
+    url: siteUrl.href,
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }} />
@@ -65,28 +95,31 @@ export default function Home() {
     <Navigasi items={navigation} />
     <SectionReveals>
       <section id="home" tabIndex={-1} className={styles.hero} aria-labelledby="nama">
+        <div className={styles.horizon} aria-hidden="true" />
+        <canvas className={styles.wave} aria-hidden="true" />
         <HeroPortrait />
-        <div className={styles.heroCopy} style={{ "--word-count": nameWords.length }}>
+        <div className={styles.heroCopy}>
           <h1 id="nama" aria-label={profile.name}>
-            <span aria-hidden="true">{nameWords.map((word, index) => (
-              <Fragment key={index}>
+            <span aria-hidden="true">{nameLines.map((line, lineIndex) => <Fragment key={line}>
+              {lineIndex > 0 && " "}
+              <span className={styles.nameLine}>{line.split(" ").map((word, index) => <Fragment key={word}>
                 {index > 0 && " "}
-                <span className={styles.wordMask} style={{ "--index": index }}>
+                <span className={styles.wordMask} style={{ "--index": lineIndex * 2 + index }}>
                   <span className={styles.nameWord}>{word}</span>
                 </span>
-              </Fragment>
-            ))}</span>
+              </Fragment>)}</span>
+            </Fragment>)}</span>
           </h1>
-          <span className={styles.heroOrnament} aria-hidden="true" />
           <p className={styles.academic}>{profile.academic}</p>
-          <p className={styles.focus + " " + styles.goldText}>{profile.focus}</p>
-          <a className={styles.cta} href="#contact">Contact <span className="link-arrow" data-direction="down" aria-hidden="true" /></a>
+          <p className={styles.focus}>{profile.focus}</p>
         </div>
+        <a className={styles.scrollCue} href="#about" aria-label="Scroll to About me" />
       </section>
 
       <Section id="about" title="About me" layout={styles.aboutGrid}>
         <div className={styles.introduction} data-reveal>
-          {profile.about.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          <p>I’m {profile.name}, an Information Systems and Technology student at Institut Teknologi Bandung (ITB). I’m interested in <em>data science</em> and <em>web development</em>, particularly in how data informs decisions and how software helps people act on them.</p>
+          <p>At ITB, I’ve worked on programming, database design, and data analysis through academic projects. Outside class, I lead development of a competition website for SRE UI, working across the frontend and backend.</p>
         </div>
         <div className={styles.aboutPortrait} data-reveal>
           <Image src="/portrait/potret-hutan.webp" alt="Izar standing with his arms folded on a forest trail."
@@ -103,38 +136,32 @@ export default function Home() {
         </div>
         <div className={styles.aboutActions} data-reveal>
           <ContactLinks compact />
-          {hasCv
-            ? <a className={styles.download} href="/cv.pdf" download>Download CV</a>
-            : <div className={styles.cvPending}>
-                <button className={styles.download} type="button" disabled aria-describedby="cv-status">Download CV</button>
-                <span id="cv-status">CV coming soon</span>
-              </div>}
+          {hasCv && <a className={styles.download} href="/cv.pdf" download>Download CV</a>}
         </div>
       </Section>
 
-      <Section id="projects" title="Featured project">
-        <article className={styles.project}>
-          <div data-reveal>
-            <h3 className={styles.goldText}>{project.name}</h3>
+      <Section id="projects" title="Featured project" layout={styles.work}>
+        <article className={styles.project} data-reveal>
+            <h3>{project.name}</h3>
             <p className={styles.orgName}>{project.organization}</p>
             <p className={styles.status}><span aria-hidden="true" />{project.status}</p>
-          </div>
-          <div className={styles.projectRole} data-reveal>
+          <div className={styles.projectRole}>
             <h4>{project.role}</h4>
             <p>{project.description}</p>
           </div>
         </article>
+        <ProjectFlow />
       </Section>
 
       <Section id="tech-stack" title="Tech Stack">
-        <div className={styles.skillGrid}>{profile.skills.map((group) => <article key={group.label} data-reveal>
-          <h3>{group.label}</h3>
+        <div className={styles.skillGrid}>{profile.skills.map((group, index) => <article key={group.label} data-reveal>
+          <h3><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{group.label}</h3>
           <TechnologyList items={group.tools} />
         </article>)}</div>
       </Section>
 
       <Section id="experience" title="Experience">
-        <div className={styles.experience}>{profile.experience.map((org) => <article key={org.organization} data-reveal>
+        <div className={styles.experience}>{profile.experience.map((org, index) => <article key={org.organization} data-reveal style={{ "--index": index }}>
           <div className={styles.organization}>
             <h3>{org.organization}</h3>
             {org.division && <p className={styles.division}>{org.division}</p>}
@@ -154,7 +181,7 @@ export default function Home() {
 
       <Section id="contact" title="Contact">
         <ContactLinks />
-        <footer className={styles.footer}><span>{profile.name}</span><a href="#home">Back to top <span aria-hidden="true">↑</span></a></footer>
+        <footer className={styles.footer} data-ambient><span>{profile.name}</span><a href="#home">Back to top <span className="link-arrow" data-direction="up" aria-hidden="true" /></a></footer>
       </Section>
     </SectionReveals>
   </>;

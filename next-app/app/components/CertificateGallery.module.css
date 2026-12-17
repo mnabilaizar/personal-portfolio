@@ -37,10 +37,14 @@
   padding: .6rem .6rem .15rem;
   border: 1px solid #33302b;
   border-radius: .7rem;
-  background: #151413;
-  box-shadow: 0 7px 20px #0007;
+  background: var(--paper);
 }
 .recordInner:focus-within { border-color: #a18b66; }
+@media (min-width: 1001px) {
+  .record[data-depth="0"] { --angle: 2deg; --depth: 4px; }
+  .record[data-depth="2"] { --angle: -2deg; --depth: 4px; }
+  .record[data-depth="1"] .recordInner { border-color: #554936; }
+}
 .media {
   display: block;
   flex: none;
@@ -181,14 +185,20 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .recordInner { transition: transform 220ms var(--ease-out), border-color 220ms ease; }
-  .gallery[data-entered] .recordInner { animation: card-arrival 380ms 110ms var(--ease-out) backwards; }
+  .recordInner {
+    transform: perspective(850px) translateY(var(--depth, 0px)) rotateY(var(--angle, 0deg));
+    transition: transform 240ms var(--ease-out), border-color 220ms ease;
+    animation: certificate-float 14s calc(var(--phase) * -2s) ease-in-out infinite paused;
+  }
+  :global(#portfolio-main):not([data-tab-hidden]):not([data-motion-paused]) .gallery[data-in-view] .recordInner { animation-play-state: running; }
   .recordInner:focus-within { transform: translateY(-4px); }
+  .media { transition: scale 180ms var(--ease-out); }
+  .media:active { scale: .98; }
   .previewLabel { transition: opacity 160ms ease-out; }
   .media img { transition: transform 210ms var(--ease-out); }
   .media:focus-visible img { transform: scale(1.025); }
   @media (hover: hover) {
-    .recordInner:hover { transform: translateY(-4px); border-color: #665943; }
+    .recordInner:hover { transform: perspective(850px) translateY(-4px) rotateY(var(--angle, 1deg)); border-color: #a48a57; }
     .media:hover img { transform: scale(1.025); }
   }
 
@@ -200,7 +210,7 @@
     transform: scale(0.98);
   }
 }
-@keyframes card-arrival { from { opacity: .75; translate: 0 5px; } }
+@keyframes certificate-float { 50% { translate: 0 -3px; } }
 
 @keyframes viewer-enter {
   from {

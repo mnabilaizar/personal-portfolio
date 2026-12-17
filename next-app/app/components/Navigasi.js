@@ -1,185 +1,107 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
-import useReducedMotionPreference from "./useReducedMotionPreference";
 import styles from "./Navigasi.module.css";
 
-const mobileQuery = "(max-width: 820px)";
-const menuId = "navigasi-utama";
-const markId = "behind-the-mark";
+const menu = [
+  ["about", "About"],
+  ["projects", "Work"],
+  ["experience", "Experience"],
+  ["contact", "Contact"],
+];
 
 export default function Navigasi({ items }) {
-  const homeId = items[0].id;
-  const [activeId, setActiveId] = useState(homeId);
-  const [isOpen, setIsOpen] = useState(false);
-  const reduceMotion = useReducedMotionPreference();
-  const headerRef = useRef(null);
-  const toggleRef = useRef(null);
+  const [active, setActive] = useState("home");
+  const [compact, setCompact] = useState(false);
+  const [open, setOpen] = useState(false);
+  const navigation = useRef(null);
+  const toggle = useRef(null);
 
   useEffect(() => {
-    const sections = items
-      .map(({ id }) => document.getElementById(id))
-      .filter(Boolean);
-    const scrollingElement = document.scrollingElement;
+    const sections = items.map(({ id }) => document.getElementById(id)).filter(Boolean);
     let frame = 0;
 
-    function updateActiveSection() {
+    function update() {
       frame = 0;
-      const headerBottom = headerRef.current.getBoundingClientRect().bottom;
-      const activationLine =
-        headerBottom + Math.min(window.innerHeight * 0.18, 112);
-      const isAtEnd =
-        scrollingElement.scrollTop > 0 &&
-        scrollingElement.scrollTop + scrollingElement.clientHeight >=
-          scrollingElement.scrollHeight - 2;
-
-      let section;
-      if (isAtEnd) {
-        const hash = window.location.hash;
-        // Short final sections can leave the requested anchor below the header.
-        section =
-          sections.find(
-            (entry) =>
-              `#${entry.id}` === hash &&
-              entry.getBoundingClientRect().top >= headerBottom,
-          ) ?? sections.at(-1);
-      } else {
-        section = sections.findLast(
-          (entry) => entry.getBoundingClientRect().top <= activationLine,
-        );
-      }
-
-      setActiveId(section?.id ?? homeId);
+      const line = Math.min(innerHeight * .33, 240);
+      const current = sections.findLast(section => section.getBoundingClientRect().top <= line);
+      const contactTop = sections.at(-1)?.getBoundingClientRect().top;
+      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
+      const reachedContact = atEnd && location.hash !== "#certificates" &&
+        (contactTop < innerHeight * .74 || (location.hash === "#contact" && contactTop < innerHeight));
+      const id = reachedContact ? "contact" : current?.id;
+      setActive(({ "tech-stack": "projects", certificates: "experience" })[id] ?? id ?? "home");
+      setCompact(scrollY > 32);
     }
 
-    function scheduleUpdate() {
-      if (!frame) {
-        frame = window.requestAnimationFrame(updateActiveSection);
-      }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
     }
 
-    function handleHashChange() {
-      const hashId = window.location.hash.slice(1);
-      const match = items.find(({ legacyId }) => legacyId && legacyId === hashId);
-      if (match) {
-        window.history.replaceState(window.history.state, "", "#" + match.id);
-        const target = document.getElementById(match.id);
-        target?.scrollIntoView({ behavior: "instant" });
-        target?.focus({ preventScroll: true });
+    function restoreAnchor() {
+      const hash = location.hash.slice(1);
+      const previous = items.find(item => item.legacyId === hash);
+      if (previous) {
+        history.replaceState(history.state, "", "#" + previous.id);
+        document.getElementById(previous.id)?.scrollIntoView({ behavior: "instant" });
       }
-      scheduleUpdate();
+      schedule();
     }
 
-    const resizeObserver = window.ResizeObserver ? new ResizeObserver(scheduleUpdate) : null;
-    resizeObserver?.observe(document.body);
-    window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    window.addEventListener("resize", scheduleUpdate);
-    window.addEventListener("hashchange", handleHashChange);
-    handleHashChange();
-
+    const observer = new ResizeObserver(schedule);
+    observer.observe(document.body);
+    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("resize", schedule);
+    addEventListener("hashchange", restoreAnchor);
+    restoreAnchor();
     return () => {
-      window.cancelAnimationFrame(frame);
-      resizeObserver?.disconnect();
-      window.removeEventListener("scroll", scheduleUpdate);
-      window.removeEventListener("resize", scheduleUpdate);
-      window.removeEventListener("hashchange", handleHashChange);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", schedule);
+      removeEventListener("resize", schedule);
+      removeEventListener("hashchange", restoreAnchor);
     };
-  }, [homeId, items]);
+  }, [items]);
 
   useEffect(() => {
-    if (!isOpen) return;
-
-    const mobile = window.matchMedia(mobileQuery);
-
-    function closeFromOutside(event) {
-      if (!headerRef.current.contains(event.target)) {
-        setIsOpen(false);
-      }
+    if (!open) return;
+    function dismiss(event) {
+      if (event.type === "keydown") {
+        if (event.key !== "Escape") return;
+        toggle.current.focus();
+      } else if (navigation.current.contains(event.target)) return;
+      setOpen(false);
     }
-
-    function closeOnEscape(event) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setIsOpen(false);
-        toggleRef.current.focus();
-      }
-    }
-
-    function closeOnDesktop(event) {
-      if (!event.matches) {
-        setIsOpen(false);
-      }
-    }
-
-    document.addEventListener("pointerdown", closeFromOutside);
-    document.addEventListener("focusin", closeFromOutside);
-    document.addEventListener("keydown", closeOnEscape);
-    mobile.addEventListener("change", closeOnDesktop);
-
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", dismiss);
     return () => {
-      document.removeEventListener("pointerdown", closeFromOutside);
-      document.removeEventListener("focusin", closeFromOutside);
-      document.removeEventListener("keydown", closeOnEscape);
-      mobile.removeEventListener("change", closeOnDesktop);
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", dismiss);
     };
-  }, [isOpen]);
+  }, [open]);
 
-  function followAnchor(event, id) {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
-
-    setActiveId(id);
-    setIsOpen(false);
+  function follow(event, id) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    setOpen(false);
     document.getElementById(id)?.focus({ preventScroll: true });
   }
 
   return (
-    <header className={styles.header} ref={headerRef}>
-      <button type="button" className={styles.mark} popoverTarget={markId}
-        aria-label="Behind the mark" onClick={() => setIsOpen(false)}>
-        <span aria-hidden="true" />
-      </button>
-      <div popover="auto" id={markId} className={styles.markPopover} role="region" aria-labelledby={markId + "-title"}>
-        <h2 id={markId + "-title"}>MNA</h2>
-        <p>Muhammad, Nabil, and Aizar.</p>
-      </div>
-      <nav className={styles.navigasi} aria-label="Main navigation">
-        <span className={styles.current}>{items.find(({ id }) => id === activeId)?.label}</span>
-        <button
-          type="button"
-          className={styles.toggle}
-          aria-expanded={isOpen}
-          aria-controls={menuId}
-          onClick={() => setIsOpen((open) => !open)}
-          ref={toggleRef}
-        >
-          {isOpen ? "Close" : "Menu"}
+    <header className={styles.header} data-compact={compact}>
+      <nav ref={navigation} aria-label="Main navigation" className={styles.nav}>
+        <a href="#home" className={styles.mark} aria-label="MNA, back to home" onClick={event => follow(event, "home")} />
+        <button type="button" ref={toggle} className={styles.toggle} aria-expanded={open}
+          aria-controls="portfolio-navigation" onClick={() => setOpen(!open)}>
+          {open ? "Close" : "Menu"}
         </button>
-
-        <ul id={menuId} className={styles.tautan} data-open={isOpen}>
-          {items.map(({ id, label }) => (
-            <li key={id}>
-              <a
-                href={"#" + id}
-                aria-current={activeId === id ? "location" : undefined}
-                onClick={(event) => followAnchor(event, id)}
-              >
-                  {activeId === id && <motion.span aria-hidden="true" className={styles.activeIndicator}
-                    layoutId={reduceMotion ? undefined : "active-section"}
-                    transition={{ layout: { duration: .24, ease: [0.22, 1, 0.36, 1] } }} />}
-                {label}
-              </a>
-            </li>
-          ))}
+        <ul id="portfolio-navigation" className={styles.links} data-open={open}>
+          {menu.map(([id, label]) => <li key={id}>
+            <a href={"#" + id} aria-current={active === id ? "location" : undefined} onClick={event => follow(event, id)}>
+              {label}
+            </a>
+          </li>)}
         </ul>
       </nav>
     </header>

@@ -7,16 +7,21 @@ const sans = localFont({ src: "./fonts/ibm-plex-sans-latin.woff2", variable: "--
 
 const title = profile.name + " | Portfolio";
 const description = "Muhammad Nabil Aizar Ramadhan studies Information Systems and Technology at ITB and leads web development for Reenergize. Explore his tech stack, experience, and certificates.";
-const image = { url: "/opengraph-image.jpg", alt: profile.name + " wearing sunglasses, with his name and areas of focus below." };
+const image = {
+  url: "/opengraph-image.jpg",
+  width: 1200,
+  height: 630,
+  alt: profile.name + " wearing sunglasses, framed by a dark horizon and gold waves.",
+};
 export const metadata = {
-  metadataBase: siteUrl ?? new URL("https://personal-portfolio-bice-tau-34.vercel.app"),
+  metadataBase: siteUrl,
   title, description,
   alternates: { canonical: "/" },
   openGraph: { title, description, type: "website", locale: "en_US", siteName: "Izar’s Portfolio", url: "/", images: [image] },
   twitter: { card: "summary_large_image", title, description, images: [image] },
 };
 
-export const viewport = { themeColor: "#090909" };
+export const viewport = { themeColor: "#080808" };
 
 export default function RootLayout({ children }) {
   return <html lang="en" className={sans.variable}><body>{children}</body></html>;

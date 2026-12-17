@@ -3,7 +3,6 @@
 import Image from "next/image";
 import EmblaCarousel from "embla-carousel";
 import { useEffect, useId, useRef, useState } from "react";
-import { motion } from "motion/react";
 import styles from "./CertificateGallery.module.css";
 import useReducedMotionPreference from "./useReducedMotionPreference";
 
@@ -17,8 +16,6 @@ const monthAndYear = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
   timeZone: "UTC",
 });
-
-const hoverTransition = { duration: 0.17, ease: [0.22, 1, 0.36, 1] };
 
 function CertificateDate({ date }) {
   if (!date) return null;
@@ -108,7 +105,6 @@ export default function CertificateGallery({ certificates, children }) {
   const viewableCertificates = certificates.filter(hasDocument);
   const activeIndex = viewableCertificates.findIndex(({ id }) => id === activeId);
   const activeCertificate = viewableCertificates[activeIndex];
-  const press = reduceMotion ? undefined : { scale: 0.98 };
 
   function handleCarouselKeyDown(event) {
     if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -183,24 +179,24 @@ export default function CertificateGallery({ certificates, children }) {
   }
 
   return (
-    <div className={styles.gallery} role="region" aria-roledescription="carousel" aria-label="Certificates" data-reveal>
+    <div className={styles.gallery} role="region" aria-roledescription="carousel" aria-label="Certificates" data-reveal data-ambient>
       {children}
       <div className={styles.viewport} ref={viewportRef} id={trackId}>
         <ul className={styles.list} role="list">
-          {certificates.map((certificate) => {
+          {certificates.map((certificate, index) => {
             const sourceLabel = certificate.verificationUrl ? "Verify certificate" : "Open original document";
 
             return (
-              <li className={styles.record} key={certificate.id}>
+              <li className={styles.record} key={certificate.id}
+                data-depth={(index - position + certificates.length) % certificates.length}
+                style={{ "--phase": index }}>
                 <div className={styles.recordInner}>
                   {certificate.thumbnail && (
-                    <motion.button
+                    <button
                       type="button"
                       className={styles.media}
                       aria-haspopup="dialog"
                       aria-label={`Preview ${certificate.title}`}
-                      whileTap={press}
-                      transition={hoverTransition}
                       onClick={(event) => openViewer(event, certificate.id)}
                     >
                       <Image
@@ -213,7 +209,7 @@ export default function CertificateGallery({ certificates, children }) {
                       <span className={styles.previewLabel} aria-hidden="true">
                         Preview <span className="link-arrow" data-direction="external" />
                       </span>
-                    </motion.button>
+                    </button>
                   )}
                   <div className={styles.credential}>
                     <h3 className={styles.credentialTitle}><CertificateTitle title={certificate.title} /></h3>
@@ -224,17 +220,15 @@ export default function CertificateGallery({ certificates, children }) {
                       </p>
                       <div className={styles.cardActions}>
                         {certificate.documentUrl && !certificate.thumbnail && (
-                          <motion.button
+                          <button
                             type="button"
                             className={styles.action}
                             aria-haspopup="dialog"
                             aria-label={`Preview ${certificate.title}`}
-                            whileTap={press}
-                            transition={hoverTransition}
                             onClick={(event) => openViewer(event, certificate.id)}
                           >
                             Preview
-                          </motion.button>
+                          </button>
                         )}
                         {(certificate.verificationUrl || certificate.documentUrl) && (
                           <a

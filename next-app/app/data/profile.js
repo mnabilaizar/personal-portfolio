@@ -38,12 +38,9 @@ export const navigation = [
 export const profile = {
   name: "Muhammad Nabil Aizar Ramadhan",
   nickname: "Izar",
-  academic: "Information Systems and Technology student at ITB",
+  academic: "Information Systems and Technology Student at ITB",
   focus: "Data Science & Web Development",
-  about: [
-    "I study Information Systems and Technology at Institut Teknologi Bandung (ITB). I’m interested in data science and web development, and my coursework covers programming, databases, and data analysis.",
-    "I lead development of the Reenergize website for SRE UI’s event and competition. I helped map the site’s user flows and contribute to both the frontend and backend alongside my team."
-  ],
+
   education: [
     {
       institution: "Institut Teknologi Bandung",
@@ -61,7 +58,7 @@ export const profile = {
     organization: "Society of Renewable Energy, Universitas Indonesia (SRE UI)",
     role: "Development Lead & Full-Stack Developer",
     status: "In development",
-    description: "My team is building the website for the Reenergize event and competition. I work on the interface visitors use and the backend that supports it."
+    description: "The Reenergize organizing committee selected me to lead development of its event and competition website. I work with the team to turn registration requirements into user flows and build the frontend and backend that support them."
   },
   skills: [
     {

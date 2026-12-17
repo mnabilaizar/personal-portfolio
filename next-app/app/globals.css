@@ -1,19 +1,22 @@
 :root {
   color-scheme: dark;
-  --canvas: #090909;
-  --paper: #141414;
-  --hero-field: #202020;
-  --ink: #f5f5f5;
-  --muted: #c4c4c4;
+  --canvas: #080808;
+  --paper: #161616;
+  --secondary: #101010;
+  --gold: #d7b56d;
+  --gold-light: #f5dfad;
+  --gold-deep: #927038;
+  --ink: #f5f4f0;
+  --muted: #ababab;
   --accent: #f0f0f0;
   --accent-hover: #ffffff;
   --line: #373737;
   --link-rule: #959595;
   --gutter: clamp(1.25rem, 5vw, 4.5rem);
-  --page-width: 76rem;
+  --page-width: 74rem;
   --header-height: 4.5rem;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --feedback: 160ms;
+  --feedback: 230ms;
   --radius-sm: 0.4rem;
   --radius-media: 0.75rem;
   --space-section: clamp(3rem, 6vw, 5.4rem);
@@ -27,7 +30,7 @@
 }
 
 html {
-  scroll-padding-top: 0;
+  scroll-snap-type: y proximity;
 }
 
 html, body, #portfolio-main {
@@ -137,6 +140,7 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-snap-type: none; }
   button:active,
   a:active {
     transform: none !important;

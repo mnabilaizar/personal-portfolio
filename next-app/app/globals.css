@@ -1,13 +1,14 @@
 :root {
   color-scheme: dark;
-  --canvas: #080808;
-  --paper: #161616;
-  --secondary: #101010;
-  --gold: #d7b56d;
-  --gold-light: #f5dfad;
-  --gold-deep: #927038;
+  --canvas: #070707;
+  --paper: #141414;
+  --secondary: #0d0d0d;
+  --gold: #d6b570;
+  --gold-light: #f3deab;
+  --gold-deep: #8f7036;
   --ink: #f5f4f0;
-  --muted: #ababab;
+  --secondary-text: #b6b6b6;
+  --muted: #929292;
   --accent: #f0f0f0;
   --accent-hover: #ffffff;
   --line: #373737;
@@ -35,6 +36,13 @@ html {
 
 html, body, #portfolio-main {
   background-color: var(--canvas);
+}
+
+#portfolio-main { position: relative; isolation: isolate; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
 }
 
 /* These fragment targets receive programmatic focus. The interactive controls

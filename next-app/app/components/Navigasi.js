@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
+import useReducedMotionPreference from "./useReducedMotionPreference";
 import styles from "./Navigasi.module.css";
 
 const menu = [
@@ -10,15 +12,17 @@ const menu = [
   ["contact", "Contact"],
 ];
 
-export default function Navigasi({ items }) {
+export default function Navigasi({ items, hasWork }) {
   const [active, setActive] = useState("home");
   const [compact, setCompact] = useState(false);
   const [open, setOpen] = useState(false);
   const navigation = useRef(null);
   const toggle = useRef(null);
+  const reducedMotion = useReducedMotionPreference();
 
   useEffect(() => {
     const sections = items.map(({ id }) => document.getElementById(id)).filter(Boolean);
+    const certificates = sections.find(section => section.id === "certificates");
     let frame = 0;
 
     function update() {
@@ -27,7 +31,9 @@ export default function Navigasi({ items }) {
       const current = sections.findLast(section => section.getBoundingClientRect().top <= line);
       const contactTop = sections.at(-1)?.getBoundingClientRect().top;
       const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
-      const reachedContact = atEnd && location.hash !== "#certificates" &&
+      const anchoredAtCertificates = location.hash === "#certificates" &&
+        certificates?.getBoundingClientRect().top > -8;
+      const reachedContact = atEnd && !anchoredAtCertificates &&
         (contactTop < innerHeight * .74 || (location.hash === "#contact" && contactTop < innerHeight));
       const id = reachedContact ? "contact" : current?.id;
       setActive(({ "tech-stack": "projects", certificates: "experience" })[id] ?? id ?? "home");
@@ -40,7 +46,9 @@ export default function Navigasi({ items }) {
 
     function restoreAnchor() {
       const hash = location.hash.slice(1);
-      const previous = items.find(item => item.legacyId === hash);
+      const previous = !hasWork && ["projects", "proyek"].includes(hash)
+        ? { id: "tech-stack" }
+        : items.find(item => item.legacyId === hash);
       if (previous) {
         history.replaceState(history.state, "", "#" + previous.id);
         document.getElementById(previous.id)?.scrollIntoView({ behavior: "instant" });
@@ -61,7 +69,7 @@ export default function Navigasi({ items }) {
       removeEventListener("resize", schedule);
       removeEventListener("hashchange", restoreAnchor);
     };
-  }, [items]);
+  }, [items, hasWork]);
 
   useEffect(() => {
     if (!open) return;
@@ -97,9 +105,12 @@ export default function Navigasi({ items }) {
           {open ? "Close" : "Menu"}
         </button>
         <ul id="portfolio-navigation" className={styles.links} data-open={open}>
-          {menu.map(([id, label]) => <li key={id}>
+          {menu.filter(([id]) => id !== "projects" || hasWork).map(([id, label]) => <li key={id}>
             <a href={"#" + id} aria-current={active === id ? "location" : undefined} onClick={event => follow(event, id)}>
               {label}
+              {active === id && <motion.span className={styles.activeLine} aria-hidden="true"
+                layoutId={reducedMotion ? undefined : "active-navigation"}
+                transition={{ duration: .3, ease: [.22, 1, .36, 1] }} />}
             </a>
           </li>)}
         </ul>

@@ -34,7 +34,7 @@
   width: 23px;
   aspect-ratio: 1;
   background: currentColor;
-  mask: url("/icon.png") center / contain no-repeat luminance;
+  mask: url("/mna-mark.svg") center / contain no-repeat;
 }
 .mark:hover { color: var(--gold-light); }
 .links { display: flex; gap: .05rem; list-style: none; margin: 0; padding: 0; }
@@ -50,17 +50,13 @@
   transition: color .25s ease;
 }
 .links a:hover, .links a[aria-current], .toggle:hover { color: var(--ink); }
-.links a::after {
-  content: "";
+.activeLine {
   position: absolute;
   bottom: 4px;
   height: 1px;
   width: 16px;
   background: var(--gold);
-  scale: 0 1;
-  transition: scale .3s var(--ease-out);
 }
-.links a[aria-current]::after { scale: 1 1; }
 .toggle { display: none; border: 0; background: none; cursor: pointer; }
 @media (max-width: 540px) {
   .header { top: max(.9rem, env(safe-area-inset-top)); }

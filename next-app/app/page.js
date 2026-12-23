@@ -6,7 +6,10 @@ import Navigasi from "./components/Navigasi";
 import HeroPortrait from "./components/HeroPortrait";
 import SectionReveals from "./components/SectionReveals";
 import CertificateGallery from "./components/CertificateGallery";
+import TechnologyCollection from "./components/TechnologyCollection";
+import RelationalDiagram from "./components/RelationalDiagram";
 import { profile, navigation } from "./data/profile";
+import { publicProjects } from "./data/projects";
 import { certificates } from "./data/certificates";
 import { siteUrl } from "./data/site";
 import styles from "./page.module.css";
@@ -29,17 +32,6 @@ function Section({ id, title, layout = "", children }) {
   </section>;
 }
 
-function TechnologyList({ items }) {
-  return <ul className={styles.tools}>
-    {items.map(([label, icon], index) => <li key={icon} style={{ "--index": index }}>
-      <span className={styles.techIcon}>
-        <Image src={"/technology/" + icon + ".svg"} width={32} height={32} alt="" unoptimized />
-      </span>
-      {label}
-    </li>)}
-  </ul>;
-}
-
 function ContactLinks({ compact = false }) {
   return <ul className={styles.contacts + (compact ? " " + styles.compactContacts : "")}>
     {profile.contacts.map(({ label, icon, url }) => {
@@ -56,28 +48,8 @@ function ContactLinks({ compact = false }) {
   </ul>;
 }
 
-function ProjectFlow() {
-  return <figure className={styles.projectVisual} data-ambient data-reveal>
-    <div className={styles.flowWindow}>
-      <div className={styles.windowBar} aria-hidden="true"><i /><i /><i /></div>
-      <div className={styles.flowBody}>
-        <svg viewBox="0 0 600 216" preserveAspectRatio="none" className={styles.flowLines} aria-hidden="true">
-          <path d="M67 47 H159 C220 47 209 108 270 108 H329 C393 108 384 170 447 170 H533" />
-          <path className={styles.flowPulse} d="M67 47 H159 C220 47 209 108 270 108 H329 C393 108 384 170 447 170 H533" />
-        </svg>
-        <ol className={styles.flowSteps}>
-          <li><span aria-hidden="true" />Competition</li>
-          <li><span aria-hidden="true" />Registration</li>
-          <li><span aria-hidden="true" />Verification</li>
-        </ol>
-      </div>
-    </div>
-    <figcaption>Competition registration flow · Concept diagram</figcaption>
-  </figure>;
-}
-
 export default function Home() {
-  const project = profile.currentProject;
+  const hasWork = publicProjects.length > 0;
   const nameLines = ["Muhammad Nabil", "Aizar Ramadhan"];
   const hasCv = existsSync(join(process.cwd(), "public", "cv.pdf"));
   const person = {
@@ -92,11 +64,10 @@ export default function Home() {
       <span className={styles.monogram} />
     </div>
     <a className="skip-link" href="#portfolio-main">Skip to main content</a>
-    <Navigasi items={navigation} />
+    <Navigasi items={navigation} hasWork={hasWork} />
     <SectionReveals>
       <section id="home" tabIndex={-1} className={styles.hero} aria-labelledby="nama">
         <div className={styles.horizon} aria-hidden="true" />
-        <canvas className={styles.wave} aria-hidden="true" />
         <HeroPortrait />
         <div className={styles.heroCopy}>
           <h1 id="nama" aria-label={profile.name}>
@@ -118,13 +89,15 @@ export default function Home() {
 
       <Section id="about" title="About me" layout={styles.aboutGrid}>
         <div className={styles.introduction} data-reveal>
-          <p>I’m {profile.name}, an Information Systems and Technology student at Institut Teknologi Bandung (ITB). I’m interested in <em>data science</em> and <em>web development</em>, particularly in how data informs decisions and how software helps people act on them.</p>
-          <p>At ITB, I’ve worked on programming, database design, and data analysis through academic projects. Outside class, I lead development of a competition website for SRE UI, working across the frontend and backend.</p>
+          <p>I study Information Systems and Technology at Institut Teknologi Bandung, with a particular interest in <em>data science</em> and <em>web development</em>.</p>
+          <p>At ITB, I’ve designed relational databases, built software in Java, and analyzed data with Python. I’m interested in the decisions that shape a system, including how its data is organized and how people use it.</p>
         </div>
-        <div className={styles.aboutPortrait} data-reveal>
-          <Image src="/portrait/potret-hutan.webp" alt="Izar standing with his arms folded on a forest trail."
-            fill sizes="(max-width: 640px) 90vw, (max-width: 1200px) 37vw, 448px" />
-        </div>
+        <figure className={styles.aboutPortrait} data-reveal>
+          <div className={styles.portraitFrame}>
+            <Image src="/portrait/potret-hutan.webp" alt="Izar standing on a forest trail."
+              fill sizes="(max-width: 640px) 90vw, (max-width: 1200px) 37vw, 448px" />
+          </div>
+        </figure>
         <div className={styles.education} data-reveal>
           <h3>Education</h3>
           {profile.education.map((e) => <div key={e.institution}>
@@ -140,27 +113,26 @@ export default function Home() {
         </div>
       </Section>
 
-      <Section id="projects" title="Featured project" layout={styles.work}>
-        <article className={styles.project} data-reveal>
-            <h3>{project.name}</h3>
-            <p className={styles.orgName}>{project.organization}</p>
-            <p className={styles.status}><span aria-hidden="true" />{project.status}</p>
-          <div className={styles.projectRole}>
-            <h4>{project.role}</h4>
-            <p>{project.description}</p>
-          </div>
-        </article>
-        <ProjectFlow />
-      </Section>
+      {hasWork && <Section id="projects" title="Selected Work">
+        {publicProjects.map(project => (
+          <article className={styles.work} key={project.name} data-reveal>
+            <div>
+              <h3>{project.name}</h3>
+              <p>{project.category} · {project.discipline}</p>
+              <p>{project.course}</p>
+              <p className={styles.projectDescription}>{project.description}</p>
+              <ul>{project.topics.map(topic => <li key={topic}>{topic}</li>)}</ul>
+            </div>
+            {project.diagram === "relational" && <RelationalDiagram />}
+          </article>
+        ))}
+      </Section>}
 
       <Section id="tech-stack" title="Tech Stack">
-        <div className={styles.skillGrid}>{profile.skills.map((group, index) => <article key={group.label} data-reveal>
-          <h3><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{group.label}</h3>
-          <TechnologyList items={group.tools} />
-        </article>)}</div>
+        <div data-reveal><TechnologyCollection categories={profile.skills} /></div>
       </Section>
 
-      <Section id="experience" title="Experience">
+      <Section id="experience" title="Experience" layout={styles.experienceLayout}>
         <div className={styles.experience}>{profile.experience.map((org, index) => <article key={org.organization} data-reveal style={{ "--index": index }}>
           <div className={styles.organization}>
             <h3>{org.organization}</h3>
@@ -179,8 +151,16 @@ export default function Home() {
 
       <Section id="certificates" title="Certificates"><CertificateGallery certificates={certificates} /></Section>
 
-      <Section id="contact" title="Contact">
+      <Section id="contact" title="Get in touch" layout={styles.contactLayout}>
         <ContactLinks />
+        <div className={styles.signature} aria-hidden="true" data-ambient>
+          <div className={styles.signatureMotion}>
+            <div className={styles.markObject}>
+              {Array.from({ length: 7 }, (_, index) => <span key={index} style={{ "--depth": index }} />)}
+              <span className={styles.markFace} />
+            </div>
+          </div>
+        </div>
         <footer className={styles.footer} data-ambient><span>{profile.name}</span><a href="#home">Back to top <span className="link-arrow" data-direction="up" aria-hidden="true" /></a></footer>
       </Section>
     </SectionReveals>

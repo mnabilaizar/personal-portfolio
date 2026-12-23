@@ -1,134 +1,247 @@
-// Project two ruled surfaces into a single canvas. Depth scales the field
-// toward the horizon while lateral waves bend the rows independently.
+const vertexSource = `
+  precision highp float;
+  attribute vec2 aPoint;
+  uniform vec2 uAspect;
+  uniform vec2 uPointer;
+  uniform vec4 uScene;
+  uniform float uTime;
+  varying vec3 vSurface;
+  varying float vLight;
+
+  void main() {
+    float x = aPoint.x;
+    float z = aPoint.y;
+    float wings = smoothstep(.45, 5.5, abs(x));
+    float phase = uTime * .207;
+    float terrain = sin(x * .74 + z * .71 + phase) * .64
+      + cos(x * .37 - z * 1.13 - phase * .71) * .31
+      + sin(z * .42 + x * 1.17 + phase * .51) * .22;
+    float crest = exp(-pow((abs(x) - 4.2 + sin(z * .6 + phase) * .8) * .38, 2.0));
+    float y = (terrain + wings * crest * .8) * uScene.y;
+    float pitch = .31 + uPointer.y * .027;
+    float yaw = uPointer.x * .043;
+    float screenX = cos(yaw) * x + sin(yaw) * z;
+    float depth = cos(yaw) * z - sin(yaw) * x;
+    float cameraY = cos(pitch) * y + sin(pitch) * depth;
+    float cameraZ = 10.5 - cos(pitch) * depth + sin(pitch) * y;
+    vSurface = vec3(x, z, cameraZ);
+    vLight = terrain;
+    gl_Position = vec4(screenX * uAspect.x * 1.65 + uScene.z * cameraZ,
+      cameraY * uAspect.y * 1.65 + uScene.w * cameraZ, cameraZ - 2.0, cameraZ);
+  }
+`;
+
+const fragmentSource = `
+  precision highp float;
+  uniform float uTime;
+  uniform vec4 uScene;
+  varying vec3 vSurface;
+  varying float vLight;
+
+  void main() {
+    float x = vSurface.x;
+    float z = vSurface.y;
+    float atmospheric = exp(-max(0.0, vSurface.z - 5.5) * .082);
+    float edges = (1.0 - smoothstep(7.3, 12.0, abs(x)))
+      * smoothstep(-10.0, -6.8, z) * (1.0 - smoothstep(2.5, 5.2, z));
+    float valley = mix(.17, 1.0, smoothstep(.5, 3.8, abs(x)));
+    float reflection = sin(x * .48 - z * .52 - uTime * .29) * .5 + .5;
+    float shimmer = pow(reflection, 12.0) * (.32 + .68 * smoothstep(-.5, .78, vLight));
+    float fine = .76 + .24 * cos(z * 8.0);
+    vec3 graphite = vec3(.51, .53, .55);
+    vec3 gold = vec3(.88, .74, .48);
+    gl_FragColor = vec4(mix(graphite, gold, shimmer * .82),
+      edges * valley * atmospheric * fine * uScene.x * (.62 + .74 * shimmer));
+  }
+`;
+
+// Opacity, displacement, horizontal offset and elevation for the same surface.
+const compositions = {
+  home: [.64, 1, 0, -.10],
+  about: [.19, .69, .51, -.26],
+  projects: [.24, .07, .34, -.18],
+  "tech-stack": [.14, .30, -.48, -.50],
+  experience: [.10, .41, -.72, -.20],
+  certificates: [.12, .67, .18, -.38],
+  contact: [.30, .38, 0, -.14],
+};
+
+function compile(gl, type, source) {
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
+  gl.deleteShader(shader);
+  return null;
+}
+
 export function mountHeroWave(canvas) {
-  const context = canvas.getContext("2d");
-  if (!context) return () => {};
-
-  const hero = canvas.closest("section");
-  const main = canvas.closest("main");
-  const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
-  let width = 0;
-  let height = 0;
-  let compact = false;
-  let frame = 0;
-  let lastFrame = 0;
-  let phase = 3;
-  let visible = false;
-  let palettes;
-
-  function draw() {
-    context.clearRect(0, 0, width, height);
-    const rows = compact ? 22 : 37;
-    const samples = compact ? 42 : 75;
-    for (const [index, side] of [-1, 1].entries()) {
-      for (let row = 0; row < rows; row++) {
-        const v = row / (rows - 1);
-        const gold = row === 5 || row === rows - 9 || row % 13 === 0;
-        context.strokeStyle = palettes[index][gold ? 1 : 0];
-        context.globalAlpha = (gold ? .62 : .42) + .36 * Math.sin(Math.PI * v)
-          + (gold ? side * pointer.x * .12 : 0);
-        context.lineWidth = gold ? 1.03 : .58 + v * .29;
-        context.beginPath();
-        for (let sample = 0; sample <= samples; sample++) {
-          const u = sample / samples;
-          const depth = 1.52 * (1 - u) + v * .28;
-          const perspective = 1 / (.70 + depth);
-          const fold = Math.sin(u * 7.4 + v * 2.7 - phase * .48 + side * .73);
-          const ripple = Math.sin(u * 13.5 - v * 5 + phase * .31 + side * 1.4);
-          const lift = Math.sin(u * 3 - v * 2 + phase * .34 + index) * .043;
-          const lateral = .105 + .72 * u + (.041 * fold + .016 * ripple) * u;
-          const elevation = (.075 + (v - .48) * .39 + .084 * fold + .027 * ripple + lift) * Math.pow(u, .65);
-          const camera = pointer.x * .045;
-          const x = width * (.5 + (side * lateral + camera * depth) * perspective);
-          const y = height * (.45 + (elevation + pointer.y * .028 * depth) * perspective);
-          if (sample === 0) context.moveTo(x, y);
-          else context.lineTo(x, y);
-        }
-        context.stroke();
-      }
-    }
-    context.globalAlpha = 1;
+  const gl = canvas.getContext("webgl", { alpha: true, antialias: true, depth: false, powerPreference: "low-power" });
+  if (!gl) return () => {};
+  const vertex = compile(gl, gl.VERTEX_SHADER, vertexSource);
+  const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
+  const program = gl.createProgram();
+  if (vertex && fragment) {
+    gl.attachShader(program, vertex);
+    gl.attachShader(program, fragment);
+    gl.linkProgram(program);
+  }
+  if (vertex) gl.deleteShader(vertex);
+  if (fragment) gl.deleteShader(fragment);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    gl.deleteProgram(program);
+    return () => {};
   }
 
+  const main = canvas.closest("main");
+  const sections = [...main.querySelectorAll("section[id]")].filter(section => compositions[section.id]);
+  const geometry = gl.createBuffer();
+  const locations = Object.fromEntries(["uAspect", "uPointer", "uScene", "uTime"].map(name => [name, gl.getUniformLocation(program, name)]));
+  const point = gl.getAttribLocation(program, "aPoint");
+  const scene = new Float32Array(compositions.home);
+  const goal = new Float32Array(scene);
+  let ranges = [];
+  let count = 0;
+  let frame = 0;
+  let time = 3;
+  let previous = 0;
+  let lastRender = 0;
+  let mobile;
+  let visible = true;
+  let lost = false;
+  let pointerX = 0;
+  let pointerY = 0;
+  let x = 0;
+  let y = 0;
+
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, geometry);
+  gl.enableVertexAttribArray(point);
+  gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0);
+  gl.enable(gl.BLEND);
+  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
   function resize() {
-    const bounds = canvas.getBoundingClientRect();
-    width = bounds.width;
-    height = bounds.height;
-    compact = width < 760;
-    const ratio = Math.min(devicePixelRatio || 1, compact ? 1.15 : 1.5);
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    palettes = [-1, 1].map(side => ["178,184,187", "218,185,115"].map(color => {
-      const gradient = context.createLinearGradient(width / 2, height * .46, width * (side < 0 ? .02 : .98), height * .50);
-      gradient.addColorStop(0, `rgba(${color},0)`);
-      gradient.addColorStop(.30, `rgba(${color},.21)`);
-      gradient.addColorStop(.63, `rgba(${color},.52)`);
-      gradient.addColorStop(1, `rgba(${color},.09)`);
-      return gradient;
-    }));
-    draw();
+    if (lost) return;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    const compact = width < 760;
+    const dpr = Math.min(devicePixelRatio || 1, compact ? 1.15 : 1.5);
+    const pixelWidth = Math.round(width * dpr);
+    const pixelHeight = Math.round(height * dpr);
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(locations.uAspect, Math.min(1.12, height / width), 1);
+    if (compact !== mobile) {
+      mobile = compact;
+      const rows = mobile ? 48 : 83;
+      const samples = mobile ? 72 : 130;
+      const points = [];
+      for (let row = 0; row < rows; row++) {
+        const z = -10 + 15.2 * row / (rows - 1);
+        for (let sample = 0; sample < samples - 1; sample++) {
+          points.push(-12 + 24 * sample / (samples - 1), z,
+            -12 + 24 * (sample + 1) / (samples - 1), z);
+        }
+      }
+      count = points.length / 2;
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.STATIC_DRAW);
+    }
+    ranges = sections.map(section => ({ top: section.offsetTop, profile: compositions[section.id] }));
+    render();
+  }
+
+  function render() {
+    const position = scrollY + innerHeight * .38;
+    const next = ranges.findIndex(range => range.top > position);
+    if (next <= 0) goal.set(next === -1 && ranges.length ? ranges.at(-1).profile : compositions.home);
+    else {
+      const start = ranges[next - 1];
+      const end = ranges[next];
+      const blend = Math.max(0, Math.min(1, (position - end.top + innerHeight * .62) / (innerHeight * .62)));
+      const eased = blend * blend * (3 - 2 * blend);
+      for (let i = 0; i < 4; i++) goal[i] = start.profile[i] + (end.profile[i] - start.profile[i]) * eased;
+    }
+    for (let i = 0; i < 4; i++) scene[i] += (goal[i] - scene[i]) * .075;
+    x += (pointerX - x) * .065;
+    y += (pointerY - y) * .065;
+    gl.uniform4fv(locations.uScene, scene);
+    gl.uniform2f(locations.uPointer, x, y);
+    gl.uniform1f(locations.uTime, time);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.LINES, 0, count);
+  }
+
+  function running() {
+    return visible && !lost && !document.hidden && !main.hasAttribute("data-motion-paused");
   }
 
   function tick(now) {
     frame = 0;
-    const elapsed = now - lastFrame;
-    if (elapsed >= (compact ? 40 : 30)) {
-      phase += Math.min(elapsed, 50) / 1000;
-      lastFrame = now;
-      pointer.x += (pointer.targetX - pointer.x) * .065;
-      pointer.y += (pointer.targetY - pointer.y) * .065;
-      draw();
+    if (!running()) return;
+    time += Math.min(50, now - previous) / 1000;
+    previous = now;
+    if (now - lastRender >= (mobile ? 39 : 28)) {
+      render();
+      lastRender = now;
     }
-    if (shouldRun()) frame = requestAnimationFrame(tick);
-  }
-
-  function shouldRun() {
-    return visible && !document.hidden && !main.hasAttribute("data-motion-paused");
+    frame = requestAnimationFrame(tick);
   }
 
   function sync() {
-    if (shouldRun() && !frame) {
-      lastFrame = performance.now();
+    if (running() && !frame) {
+      previous = performance.now();
       frame = requestAnimationFrame(tick);
-    } else if (!shouldRun() && frame) {
+    } else if (!running() && frame) {
       cancelAnimationFrame(frame);
       frame = 0;
     }
   }
 
   function move(event) {
-    if (event.pointerType !== "mouse") return;
-    const bounds = hero.getBoundingClientRect();
-    pointer.targetX = Math.max(-1, Math.min(1, 2 * (event.clientX - bounds.left) / width - 1));
-    pointer.targetY = Math.max(-1, Math.min(1, 2 * (event.clientY - bounds.top) / height - 1));
+    if (event.pointerType !== "mouse" || main.hasAttribute("data-motion-paused")) return;
+    pointerX = event.clientX / innerWidth * 2 - 1;
+    pointerY = event.clientY / innerHeight * 2 - 1;
+    main.style.setProperty("--mark-x", `${pointerX * 2.4}deg`);
+    main.style.setProperty("--mark-y", `${-pointerY * 2.4}deg`);
   }
 
-  function reset() {
-    pointer.targetX = 0;
-    pointer.targetY = 0;
+  function contextLost() {
+    lost = true;
+    canvas.removeAttribute("data-ready");
+    sync();
   }
 
+  const size = new ResizeObserver(resize);
+  const pause = new MutationObserver(sync);
   const intersection = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();
-  }, { threshold: .09 });
-  const size = new ResizeObserver(resize);
-  const settings = new MutationObserver(sync);
-  intersection.observe(hero);
-  size.observe(canvas);
-  settings.observe(main, { attributeFilter: ["data-motion-paused"] });
+  });
+  size.observe(document.documentElement);
+  pause.observe(main, { attributeFilter: ["data-motion-paused"] });
+  intersection.observe(main);
   document.addEventListener("visibilitychange", sync);
-  hero.addEventListener("pointermove", move);
-  hero.addEventListener("pointerleave", reset);
+  main.addEventListener("pointermove", move, { passive: true });
+  canvas.addEventListener("webglcontextlost", contextLost);
+  resize();
+  canvas.dataset.ready = "";
+  sync();
+
   return () => {
     cancelAnimationFrame(frame);
-    intersection.disconnect();
     size.disconnect();
-    settings.disconnect();
+    pause.disconnect();
+    intersection.disconnect();
     document.removeEventListener("visibilitychange", sync);
-    hero.removeEventListener("pointermove", move);
-    hero.removeEventListener("pointerleave", reset);
-    context.clearRect(0, 0, width, height);
+    main.removeEventListener("pointermove", move);
+    canvas.removeEventListener("webglcontextlost", contextLost);
+    gl.deleteBuffer(geometry);
+    gl.deleteProgram(program);
+    canvas.removeAttribute("data-ready");
   };
 }

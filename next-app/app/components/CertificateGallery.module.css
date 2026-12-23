@@ -41,9 +41,9 @@
 }
 .recordInner:focus-within { border-color: #a18b66; }
 @media (min-width: 1001px) {
-  .record[data-depth="0"] { --angle: 2deg; --depth: 4px; }
-  .record[data-depth="2"] { --angle: -2deg; --depth: 4px; }
-  .record[data-depth="1"] .recordInner { border-color: #554936; }
+  .record[data-depth="0"] { --angle: 8deg; --depth: 5px; --size: .958; }
+  .record[data-depth="2"] { --angle: -8deg; --depth: 5px; --size: .958; }
+  .record[data-depth="1"] .recordInner { border-color: #746248; box-shadow: 0 12px 24px #0009; }
 }
 .media {
   display: block;
@@ -186,7 +186,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .recordInner {
-    transform: perspective(850px) translateY(var(--depth, 0px)) rotateY(var(--angle, 0deg));
+    transform: perspective(850px) translateY(var(--depth, 0px)) rotateY(var(--angle, 0deg)) scale(var(--size, 1));
     transition: transform 240ms var(--ease-out), border-color 220ms ease;
     animation: certificate-float 14s calc(var(--phase) * -2s) ease-in-out infinite paused;
   }
@@ -198,7 +198,7 @@
   .media img { transition: transform 210ms var(--ease-out); }
   .media:focus-visible img { transform: scale(1.025); }
   @media (hover: hover) {
-    .recordInner:hover { transform: perspective(850px) translateY(-4px) rotateY(var(--angle, 1deg)); border-color: #a48a57; }
+    .recordInner:hover { transform: perspective(850px) translateY(-4px) rotateY(0deg); border-color: #a48a57; }
     .media:hover img { transform: scale(1.025); }
   }
 

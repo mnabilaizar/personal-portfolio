@@ -27,7 +27,7 @@ export default function SectionReveals({ children }) {
       target.dataset.inView = "";
       return () => delete target.dataset.inView;
     });
-    const canvas = hero.querySelector("canvas");
+    const canvas = content.querySelector("canvas");
     let dispose;
     let cancelled = false;
     function loadWave() {
@@ -62,6 +62,7 @@ export default function SectionReveals({ children }) {
 
   return (
     <main id="portfolio-main" tabIndex={-1} ref={main} data-motion-paused={paused ? "" : undefined}>
+      <canvas className={styles.wave} aria-hidden="true" />
       {!reducedMotion && <button type="button" className={styles.motionControl}
         aria-label="Pause ambient motion" aria-pressed={paused} title={paused ? "Resume motion" : "Pause motion"}
         onClick={() => setPaused(value => !value)}>

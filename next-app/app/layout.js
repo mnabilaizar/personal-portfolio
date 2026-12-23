@@ -6,7 +6,7 @@ import "./globals.css";
 const sans = localFont({ src: "./fonts/ibm-plex-sans-latin.woff2", variable: "--font-body", weight: "400 700", display: "swap" });
 
 const title = profile.name + " | Portfolio";
-const description = "Muhammad Nabil Aizar Ramadhan studies Information Systems and Technology at ITB and leads web development for Reenergize. Explore his tech stack, experience, and certificates.";
+const description = "Muhammad Nabil Aizar Ramadhan studies Information Systems and Technology at Institut Teknologi Bandung. Explore his interests in data science and web development, technical skills, and experience.";
 const image = {
   url: "/opengraph-image.jpg",
   width: 1200,
@@ -21,7 +21,7 @@ export const metadata = {
   twitter: { card: "summary_large_image", title, description, images: [image] },
 };
 
-export const viewport = { themeColor: "#080808" };
+export const viewport = { themeColor: "#070707" };
 
 export default function RootLayout({ children }) {
   return <html lang="en" className={sans.variable}><body>{children}</body></html>;

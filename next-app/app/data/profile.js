@@ -53,13 +53,6 @@ export const profile = {
       period: "2022–2025"
     }
   ],
-  currentProject: {
-    name: "Reenergize",
-    organization: "Society of Renewable Energy, Universitas Indonesia (SRE UI)",
-    role: "Development Lead & Full-Stack Developer",
-    status: "In development",
-    description: "The Reenergize organizing committee selected me to lead development of its event and competition website. I work with the team to turn registration requirements into user flows and build the frontend and backend that support them."
-  },
   skills: [
     {
       label: "Languages",
@@ -154,7 +147,7 @@ export const profile = {
         {
           title: "Product Management Explorer",
           period: "Jun 2026–present",
-          contribution: "Through product management training, I study the product development cycle and how to test market demand."
+          contribution: "I study the product development cycle and ways to test market demand through product management training."
         }
       ]
     },

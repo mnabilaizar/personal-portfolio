@@ -1,13 +1,12 @@
 "use client";
 
 import { inView } from "motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import styles from "../page.module.css";
 import useReducedMotionPreference from "./useReducedMotionPreference";
 
 export default function SectionReveals({ children }) {
   const main = useRef(null);
-  const [paused, setPaused] = useState(false);
   const reducedMotion = useReducedMotionPreference();
 
   useEffect(() => {
@@ -47,7 +46,16 @@ export default function SectionReveals({ children }) {
 
     const technologies = content.querySelector("#tech-stack");
     function updateIconLighting(event) {
-      if (event.pointerType !== "mouse" || content.hasAttribute("data-motion-paused")) return;
+      if (event.pointerType !== "mouse") return;
+      const header = event.target.closest("[data-tech-scene]");
+      if (header) {
+        const bounds = header.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width - .5;
+        const y = (event.clientY - bounds.top) / bounds.height - .5;
+        header.style.setProperty("--scene-yaw", `${x * 14}deg`);
+        header.style.setProperty("--scene-pitch", `${y * -12}deg`);
+        return;
+      }
       const item = event.target.closest("[data-tech-item]");
       if (!item) return;
       const bounds = item.getBoundingClientRect();
@@ -57,7 +65,14 @@ export default function SectionReveals({ children }) {
       item.style.setProperty("--tech-tilt", `${(0.5 - y) * 5.4}deg`);
       item.style.setProperty("--tech-yaw", `${(x - 0.5) * 5.4}deg`);
     }
-    technologies?.addEventListener("pointermove", updateIconLighting);
+    function resetPerspective(event) {
+      const header = event.target.closest("[data-tech-scene]");
+      if (!header || header.contains(event.relatedTarget)) return;
+      header.style.removeProperty("--scene-yaw");
+      header.style.removeProperty("--scene-pitch");
+    }
+    technologies?.addEventListener("pointermove", updateIconLighting, { passive: true });
+    technologies?.addEventListener("pointerout", resetPerspective);
 
     return () => {
       cancelled = true;
@@ -69,6 +84,7 @@ export default function SectionReveals({ children }) {
       stopAmbient();
       content.querySelectorAll("[data-in-view]").forEach(target => delete target.dataset.inView);
       technologies?.removeEventListener("pointermove", updateIconLighting);
+      technologies?.removeEventListener("pointerout", resetPerspective);
       document.removeEventListener("visibilitychange", updateDocumentVisibility);
       delete hero.dataset.visible;
       content.removeAttribute("data-tab-hidden");
@@ -76,13 +92,8 @@ export default function SectionReveals({ children }) {
   }, [reducedMotion]);
 
   return (
-    <main id="portfolio-main" tabIndex={-1} ref={main} data-motion-paused={paused ? "" : undefined}>
+    <main id="portfolio-main" tabIndex={-1} ref={main}>
       <canvas className={styles.wave} aria-hidden="true" />
-      {!reducedMotion && <button type="button" className={styles.motionControl}
-        aria-label="Pause ambient motion" aria-pressed={paused} title={paused ? "Resume motion" : "Pause motion"}
-        onClick={() => setPaused(value => !value)}>
-        <span aria-hidden="true" className={paused ? styles.play : styles.pause} />
-      </button>}
       {children}
     </main>
   );

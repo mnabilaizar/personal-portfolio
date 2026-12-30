@@ -77,17 +77,6 @@
 }
 .scrollCue:hover { color: var(--gold-light); }
 .scrollCue:hover::before { translate: 0 4px; }
-.motionControl {
-  display: none; position: fixed; z-index: 5; left: max(.72rem, env(safe-area-inset-left)); bottom: max(.75rem, env(safe-area-inset-bottom));
-  width: 44px; height: 44px; place-items: center; color: var(--muted);
-  border: 1px solid #3d3b37; border-radius: 50%; background: #101010;
-  cursor: pointer;
-}
-:global(#portfolio-main):has(.hero[data-visible], [data-in-view]) .motionControl,
-.motionControl:focus-visible { display: grid; }
-.motionControl:hover { color: var(--gold-light); }
-.pause { width: 8px; height: 11px; border-inline: 1px solid currentColor; }
-.play { width: 0; height: 0; border-block: 5px solid transparent; border-left: 8px solid currentColor; }
 .cta {
   display: inline-flex; align-items: center; gap: .6rem; min-height: 44px;
   margin-top: .65rem; font-size: .92rem; font-weight: 500;
@@ -123,11 +112,10 @@
       animation: name-scan 8s var(--sweep-start) linear infinite paused;
     }
   }
-  :global(#portfolio-main):not([data-tab-hidden]):not([data-motion-paused]) .hero[data-visible] h1 { animation-play-state: running; }
-  :global(#portfolio-main)[data-motion-paused] .hero h1 { animation: none; }
+  :global(#portfolio-main):not([data-tab-hidden]) .hero[data-visible] h1 { animation-play-state: running; }
   @media (hover: hover) {
-    :global(#portfolio-main):not([data-tab-hidden]):not([data-motion-paused]) .hero[data-visible] h1:hover {
-      animation: name-hover 1.4s linear both, name-scan 8s 5s linear infinite;
+    :global(#portfolio-main):not([data-tab-hidden]) .hero[data-visible] h1:hover {
+      animation: name-hover 1.6s linear both, name-scan 8s 5s linear infinite;
     }
   }
   .nameWord {
@@ -139,7 +127,7 @@
 @keyframes monogram-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes name-scan {
   0% { background-position-x: -38%, 0%; }
-  17.5%, 100% { background-position-x: 138%, 0%; }
+  20%, 100% { background-position-x: 138%, 0%; }
 }
 @keyframes name-hover {
   from { background-position-x: -38%, 0%; }
@@ -214,17 +202,17 @@
 .aboutPortrait img { object-fit: cover; object-position: 50% 74%; transform: scale(1.22); transform-origin: 50% 72%; }
 @supports (animation-timeline: view()) {
   @media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
-    :global(#portfolio-main):not([data-motion-paused]) .aboutPortrait img {
+    .aboutPortrait img {
       animation: portrait-depth linear both;
       animation-timeline: view();
     }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :global(#portfolio-main):not([data-motion-paused]) .aboutPortrait[data-entered] .portraitFrame {
+  .aboutPortrait[data-entered] .portraitFrame {
     animation: portrait-mask .75s var(--ease-out) 110ms backwards;
   }
-  :global(#portfolio-main):not([data-motion-paused]) .aboutPortrait[data-entered]::before {
+  .aboutPortrait[data-entered]::before {
     animation: portrait-rim .7s var(--ease-out) 245ms backwards;
   }
 }
@@ -269,7 +257,7 @@
     .experience { view-timeline-name: --career; }
     .experience::after {
       content: ""; position: absolute; inset: .65rem auto 0 .25rem; width: 1px;
-      background: linear-gradient(var(--gold-deep), var(--gold), transparent);
+      background: linear-gradient(var(--gold-deep), var(--gold) 76%, var(--gold-light) 98%, transparent);
       transform-origin: top; pointer-events: none;
       animation: rail-progress linear both;
       animation-timeline: --career; animation-range: entry 20% exit 60%;
@@ -364,7 +352,7 @@ a.download:is(:hover, :focus-visible) { background: #29241b; border-color: #ecd4
 @media (prefers-reduced-motion: no-preference) {
   .signatureMotion { animation: mark-turn 24s ease-in-out infinite paused; }
   .markSheen { animation: metal-light 14s ease-in-out infinite paused; }
-  :global(main):not([data-motion-paused]):not([data-tab-hidden]) .signature[data-in-view] :is(.signatureMotion, .markSheen) { animation-play-state: running; }
+  :global(main):not([data-tab-hidden]) .signature[data-in-view] :is(.signatureMotion, .markSheen) { animation-play-state: running; }
 }
 @keyframes mark-turn { 50% { transform: rotateX(5deg) rotateY(9deg); } }
 @keyframes metal-light {
@@ -392,7 +380,7 @@ a.download:is(:hover, :focus-visible) { background: #29241b; border-color: #ecd4
 }
 @media (prefers-reduced-motion: no-preference) {
   .footer::before { animation: footer-sweep 16s ease-in-out infinite alternate paused; }
-  :global(#portfolio-main):not([data-tab-hidden]):not([data-motion-paused]) .footer[data-in-view]::before { animation-play-state: running; }
+  :global(#portfolio-main):not([data-tab-hidden]) .footer[data-in-view]::before { animation-play-state: running; }
 }
 @keyframes footer-sweep { to { background-position-x: 100%; } }
 .footer > span { grid-column: 2; text-align: center; }

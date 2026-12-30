@@ -60,7 +60,8 @@ export const profile = {
         ["Python", "python"],
         ["JavaScript", "javascript"],
         ["Java", "java"],
-        ["C", "c"]
+        ["C", "c"],
+        ["C++", "cplusplus"]
       ]
     },
     {
@@ -72,7 +73,7 @@ export const profile = {
         ["Jupyter", "jupyter"],
         ["Matplotlib", "matplotlib"],
         ["Tableau", "tableau"],
-        ["Excel", "excel"]
+        ["Microsoft Excel", "excel"]
       ]
     },
     {
@@ -81,8 +82,8 @@ export const profile = {
         ["React", "react"],
         ["Next.js", "nextjs"],
         ["Node.js", "nodejs"],
-        ["HTML", "html"],
-        ["CSS", "css"],
+        ["HTML5", "html"],
+        ["CSS3", "css"],
         ["Motion", "motion"],
         ["Embla Carousel", "embla"]
       ]
@@ -92,9 +93,11 @@ export const profile = {
       tools: [
         ["Git", "git"],
         ["GitHub", "github"],
+        ["Visual Studio Code", "vscode"],
+        ["npm", "npm"],
         ["Figma", "figma"],
         ["Vercel", "vercel"],
-        ["Odoo", "odoo"]
+        ["Odoo ERP", "odoo"]
       ]
     }
   ],

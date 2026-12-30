@@ -47,10 +47,10 @@ const fragmentSource = `
       * smoothstep(-10.0, -6.8, z) * (1.0 - smoothstep(2.5, 5.2, z));
     float valley = mix(.10, 1.0, smoothstep(.5, 3.8, abs(x)));
     float reflection = sin(x * .48 - z * .52 - uTime * .29) * .5 + .5;
-    float shimmer = pow(reflection, 12.0) * (.32 + .68 * smoothstep(-.5, .78, vLight));
+    float shimmer = pow(reflection, 10.0) * (.32 + .68 * smoothstep(-.5, .78, vLight));
     float fine = .76 + .24 * cos(z * 8.0);
     vec3 graphite = vec3(.51, .53, .55);
-    vec3 gold = vec3(.91, .76, .50);
+    vec3 gold = vec3(.94, .79, .54);
     gl_FragColor = vec4(mix(graphite, gold, shimmer * .82),
       edges * valley * atmospheric * fine * uScene.x * (.59 + .95 * shimmer));
   }
@@ -153,7 +153,7 @@ export function mountHeroWave(canvas) {
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.STATIC_DRAW);
     }
     ranges = sections.map(section => ({ top: section.offsetTop, profile: compositions[section.id] }));
-    render();
+    if (running()) render();
   }
 
   function render() {
@@ -178,7 +178,7 @@ export function mountHeroWave(canvas) {
   }
 
   function running() {
-    return visible && !lost && !document.hidden && !main.hasAttribute("data-motion-paused");
+    return visible && !lost && !document.hidden;
   }
 
   function tick(now) {
@@ -204,7 +204,7 @@ export function mountHeroWave(canvas) {
   }
 
   function move(event) {
-    if (event.pointerType !== "mouse" || main.hasAttribute("data-motion-paused")) return;
+    if (event.pointerType !== "mouse") return;
     pointerX = event.clientX / innerWidth * 2 - 1;
     pointerY = event.clientY / innerHeight * 2 - 1;
     main.style.setProperty("--mark-x", `${pointerX * 2.4}deg`);
@@ -218,13 +218,11 @@ export function mountHeroWave(canvas) {
   }
 
   const size = new ResizeObserver(resize);
-  const pause = new MutationObserver(sync);
   const intersection = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();
   });
   size.observe(document.documentElement);
-  pause.observe(main, { attributeFilter: ["data-motion-paused"] });
   intersection.observe(main);
   document.addEventListener("visibilitychange", sync);
   main.addEventListener("pointermove", move, { passive: true });
@@ -236,7 +234,6 @@ export function mountHeroWave(canvas) {
   return () => {
     cancelAnimationFrame(frame);
     size.disconnect();
-    pause.disconnect();
     intersection.disconnect();
     document.removeEventListener("visibilitychange", sync);
     main.removeEventListener("pointermove", move);

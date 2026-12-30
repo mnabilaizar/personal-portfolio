@@ -27,7 +27,7 @@
 .figure figcaption { padding-top: .75rem; font-size: .83rem; color: var(--muted); }
 .pulse { stroke-dasharray: 6 94; stroke-dashoffset: 100; }
 @media (prefers-reduced-motion: no-preference) {
-  :global(main):not([data-motion-paused]):not([data-tab-hidden]) .figure[data-in-view] .pulse {
+  :global(main):not([data-tab-hidden]) .figure[data-in-view] .pulse {
     animation: relation 2.3s linear infinite;
   }
 }

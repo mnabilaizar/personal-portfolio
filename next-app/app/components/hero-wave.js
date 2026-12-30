@@ -17,8 +17,9 @@ const vertexSource = `
       + cos(x * .37 - z * 1.13 - phase * .71) * .31
       + sin(z * .42 + x * 1.17 + phase * .51) * .22;
     float crest = exp(-pow((abs(x) - 4.2 + sin(z * .6 + phase) * .8) * .38, 2.0));
-    float y = (terrain + wings * crest * .8) * uScene.y;
-    float pitch = .31 + uPointer.y * .027;
+    float swell = mix(.72, 1.12, smoothstep(-6.0, 7.0, x));
+    float y = (terrain + wings * crest * swell) * uScene.y;
+    float pitch = .34 + uPointer.y * .027;
     float yaw = uPointer.x * .043;
     float screenX = cos(yaw) * x + sin(yaw) * z;
     float depth = cos(yaw) * z - sin(yaw) * x;
@@ -44,20 +45,20 @@ const fragmentSource = `
     float atmospheric = exp(-max(0.0, vSurface.z - 5.5) * .082);
     float edges = (1.0 - smoothstep(7.3, 12.0, abs(x)))
       * smoothstep(-10.0, -6.8, z) * (1.0 - smoothstep(2.5, 5.2, z));
-    float valley = mix(.17, 1.0, smoothstep(.5, 3.8, abs(x)));
+    float valley = mix(.10, 1.0, smoothstep(.5, 3.8, abs(x)));
     float reflection = sin(x * .48 - z * .52 - uTime * .29) * .5 + .5;
     float shimmer = pow(reflection, 12.0) * (.32 + .68 * smoothstep(-.5, .78, vLight));
     float fine = .76 + .24 * cos(z * 8.0);
     vec3 graphite = vec3(.51, .53, .55);
-    vec3 gold = vec3(.88, .74, .48);
+    vec3 gold = vec3(.91, .76, .50);
     gl_FragColor = vec4(mix(graphite, gold, shimmer * .82),
-      edges * valley * atmospheric * fine * uScene.x * (.62 + .74 * shimmer));
+      edges * valley * atmospheric * fine * uScene.x * (.59 + .95 * shimmer));
   }
 `;
 
 // Opacity, displacement, horizontal offset and elevation for the same surface.
 const compositions = {
-  home: [.64, 1, 0, -.10],
+  home: [.73, 1.11, 0, -.09],
   about: [.19, .69, .51, -.26],
   projects: [.24, .07, .34, -.18],
   "tech-stack": [.14, .30, -.48, -.50],

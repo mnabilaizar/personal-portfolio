@@ -54,6 +54,7 @@ export default function CertificateGallery({ certificates, children }) {
   const viewportRef = useRef(null);
   const carouselRef = useRef(null);
   const [position, setPosition] = useState(0);
+  const [centerOffset, setCenterOffset] = useState(0);
   const [canScroll, setCanScroll] = useState(false);
 
   useEffect(() => {
@@ -64,6 +65,8 @@ export default function CertificateGallery({ certificates, children }) {
     viewport.dataset.ready = "true";
     function sync() {
       setPosition(carousel.selectedScrollSnap());
+      const visibleCount = Number(getComputedStyle(viewport).getPropertyValue("--cards"));
+      setCenterOffset(visibleCount === 3 && certificates.length >= 3 ? 1 : 0);
       setCanScroll(carousel.canScrollNext() || carousel.canScrollPrev());
     }
     sync();
@@ -253,7 +256,7 @@ export default function CertificateGallery({ certificates, children }) {
       {certificates.length > 1 && <div className={styles.carouselNav} data-available={canScroll}
         role="group" aria-label="Certificate carousel controls" onKeyDown={handleCarouselKeyDown}>
         <span className={styles.viewerPosition} aria-live="polite" aria-atomic="true">
-          <span className={styles.srOnly}>First visible certificate </span>{position + 1} / {certificates.length}
+          <span className={styles.srOnly}>{centerOffset ? "Center certificate " : "First visible certificate "}</span>{(position + centerOffset) % certificates.length + 1} / {certificates.length}
         </span>
         <button type="button" aria-label="Previous certificates" aria-controls={trackId}
           onClick={() => carouselRef.current?.scrollPrev(reduceMotion)}>

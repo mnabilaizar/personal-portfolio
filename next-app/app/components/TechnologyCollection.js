@@ -1,47 +1,51 @@
-"use client";
-
-import { useState } from "react";
-import { LayoutGroup, motion } from "motion/react";
 import Image from "next/image";
-import useReducedMotionPreference from "./useReducedMotionPreference";
 import styles from "./TechnologyCollection.module.css";
 
-const transition = { type: "spring", duration: .5, bounce: .16 };
+const points = Array.from({ length: 112 }, (_, index) => {
+  const x = index % 14;
+  const z = Math.floor(index / 14);
+  const scale = .66 + z * .056;
+  return {
+    x: 108 + (x - 6.5) * 14 * scale + (z - 3.5) * 2.9,
+    y: 24 + z * 8.5 + Math.sin(x * .56 + z * .73) * 13 * scale,
+    opacity: .35 + z * .062,
+    accent: (x + z * 3) % 7 === 0,
+  };
+});
+
+function Illustration({ data }) {
+  return (
+    <svg className={styles.illustration} viewBox="0 0 220 112" aria-hidden="true">
+      {data ? <g className={styles.pointWave}>
+        {points.map((p, index) => <circle key={index} cx={p.x} cy={p.y} r={p.accent ? 1.65 : 1.17}
+          fill={p.accent ? "#d6b675" : "#8a8c90"} opacity={p.opacity}/>)}
+      </g> : <g className={styles.planes} fill="none" strokeWidth="1">
+        <path d="M42 67l78-24 65 23-78 28z M42 67v12l65 25 78-28V66" stroke="#535456"/>
+        <path d="M37 48l78-24 65 23-78 28z M37 48v12l65 25 78-28V47" stroke="#86878a"/>
+        <path d="M32 28l78-23 65 23-78 28z M32 28v12l65 25 78-28V28" stroke="#d6b675" opacity=".8"/>
+        <path d="M55 21l65 22 M82 12l65 22 M54 36l77-24 M76 47l77-26" stroke="#706653"/>
+      </g>}
+    </svg>
+  );
+}
 
 export default function TechnologyCollection({ categories }) {
-  const [selection, select] = useState("All");
-  const reducedMotion = useReducedMotionPreference();
-  const active = categories.find(group => group.label === selection);
-  const items = active?.tools ?? categories.flatMap(group => group.tools);
-
   return (
-    <LayoutGroup id="technologies">
-      <div className={styles.collection}>
-        <div className={styles.filters} role="group" aria-label="Filter technologies">
-          {["All", ...categories.map(group => group.label)].map(label => (
-            <button key={label} type="button" onClick={() => select(label)} aria-pressed={selection === label}>
-              <span className={styles.marker} aria-hidden="true" />
-              {label}
-              {selection === label && <motion.span aria-hidden="true" className={styles.indicator}
-                layoutId={reducedMotion ? undefined : "selected"} transition={transition} />}
-            </button>
-          ))}
-        </div>
-        <div className={styles.showcase}>
-          <span className="sr-only" role="status">{selection}, {items.length} technologies</span>
-          <motion.ul className={styles.items} layout={reducedMotion ? false : "position"} aria-label={selection === "All" ? "All technologies" : selection}>
-            {items.map(([label, icon], index) => (
-              <motion.li key={icon} layout={reducedMotion ? false : "position"} transition={transition}
-                initial={false} className={styles.item} style={{ "--item-index": index }}>
-                <span className={styles.icon}>
-                  <Image src={"/technology/" + icon + ".svg"} width={36} height={36} alt="" unoptimized />
-                </span>
-                <span>{label}</span>
-              </motion.li>
+    <div className={styles.collection} data-ambient>
+      {categories.map(({ label, tools }, index) => (
+        <section key={label} className={styles.group} data-group={index} aria-label={label}>
+          <h3>{label}</h3>
+          {(index === 1 || index === 2) && <Illustration data={index === 1} />}
+          <ul className={styles.items}>
+            {tools.map(([name, icon], itemIndex) => (
+              <li key={icon} className={styles.item} data-tech-item style={{ "--item-index": itemIndex }}>
+                <span className={styles.icon}><Image src={"/technology/" + icon + ".svg"} width={36} height={36} alt="" unoptimized /></span>
+                <span>{name}</span>
+              </li>
             ))}
-          </motion.ul>
-        </div>
-      </div>
-    </LayoutGroup>
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }

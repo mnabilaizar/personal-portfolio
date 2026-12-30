@@ -58,31 +58,31 @@ export const profile = {
       label: "Languages",
       tools: [
         ["Python", "python"],
+        ["JavaScript", "javascript"],
         ["Java", "java"],
-        ["C", "c"],
-        ["JavaScript", "javascript"]
+        ["C", "c"]
       ]
     },
     {
       label: "Data & Analytics",
       tools: [
         ["SQL", "sql"],
-        ["Jupyter", "jupyter"],
         ["pandas", "pandas"],
         ["NumPy", "numpy"],
+        ["Jupyter", "jupyter"],
         ["Matplotlib", "matplotlib"],
-        ["Excel", "excel"],
-        ["Tableau", "tableau"]
+        ["Tableau", "tableau"],
+        ["Excel", "excel"]
       ]
     },
     {
       label: "Web Development",
       tools: [
-        ["HTML", "html"],
-        ["CSS", "css"],
         ["React", "react"],
         ["Next.js", "nextjs"],
         ["Node.js", "nodejs"],
+        ["HTML", "html"],
+        ["CSS", "css"],
         ["Motion", "motion"],
         ["Embla Carousel", "embla"]
       ]

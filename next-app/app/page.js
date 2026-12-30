@@ -6,6 +6,7 @@ import Navigasi from "./components/Navigasi";
 import HeroPortrait from "./components/HeroPortrait";
 import SectionReveals from "./components/SectionReveals";
 import CertificateGallery from "./components/CertificateGallery";
+import MetalMark from "./components/MetalMark";
 import TechnologyCollection from "./components/TechnologyCollection";
 import RelationalDiagram from "./components/RelationalDiagram";
 import { profile, navigation } from "./data/profile";
@@ -155,10 +156,7 @@ export default function Home() {
         <ContactLinks />
         <div className={styles.signature} aria-hidden="true" data-ambient>
           <div className={styles.signatureMotion}>
-            <div className={styles.markObject}>
-              {Array.from({ length: 7 }, (_, index) => <span key={index} style={{ "--depth": index }} />)}
-              <span className={styles.markFace} />
-            </div>
+            <MetalMark />
           </div>
         </div>
         <footer className={styles.footer} data-ambient><span>{profile.name}</span><a href="#home">Back to top <span className="link-arrow" data-direction="up" aria-hidden="true" /></a></footer>

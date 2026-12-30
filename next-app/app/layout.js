@@ -16,12 +16,13 @@ const image = {
 export const metadata = {
   metadataBase: siteUrl,
   title, description,
+  icons: { icon: { url: "/mna-mark.svg", type: "image/svg+xml" } },
   alternates: { canonical: "/" },
   openGraph: { title, description, type: "website", locale: "en_US", siteName: "Izar’s Portfolio", url: "/", images: [image] },
   twitter: { card: "summary_large_image", title, description, images: [image] },
 };
 
-export const viewport = { themeColor: "#070707" };
+export const viewport = { themeColor: "#080808" };
 
 export default function RootLayout({ children }) {
   return <html lang="en" className={sans.variable}><body>{children}</body></html>;

@@ -45,6 +45,20 @@ export default function SectionReveals({ children }) {
     document.addEventListener("visibilitychange", updateDocumentVisibility);
     updateDocumentVisibility();
 
+    const technologies = content.querySelector("#tech-stack");
+    function updateIconLighting(event) {
+      if (event.pointerType !== "mouse" || content.hasAttribute("data-motion-paused")) return;
+      const item = event.target.closest("[data-tech-item]");
+      if (!item) return;
+      const bounds = item.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width;
+      const y = (event.clientY - bounds.top) / bounds.height;
+      item.style.setProperty("--tech-x", `${x * 100}%`);
+      item.style.setProperty("--tech-tilt", `${(0.5 - y) * 5.4}deg`);
+      item.style.setProperty("--tech-yaw", `${(x - 0.5) * 5.4}deg`);
+    }
+    technologies?.addEventListener("pointermove", updateIconLighting);
+
     return () => {
       cancelled = true;
       if (canIdle) window.cancelIdleCallback(task);
@@ -54,6 +68,7 @@ export default function SectionReveals({ children }) {
       stopHero();
       stopAmbient();
       content.querySelectorAll("[data-in-view]").forEach(target => delete target.dataset.inView);
+      technologies?.removeEventListener("pointermove", updateIconLighting);
       document.removeEventListener("visibilitychange", updateDocumentVisibility);
       delete hero.dataset.visible;
       content.removeAttribute("data-tab-hidden");

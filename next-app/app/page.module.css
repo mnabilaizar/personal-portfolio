@@ -116,7 +116,8 @@
 
   @supports (background-clip: text) {
     .hero h1 {
-      background: linear-gradient(104deg, transparent 5%, rgb(243 222 171 / 47%) 34%, #eac68e 50%, rgb(243 222 171 / 47%) 66%, transparent 95%) -38% 0 / 24% 100% no-repeat #eeeae5;
+      background: linear-gradient(104deg, transparent 5%, rgb(243 222 171 / 47%) 34%, #eac68e 50%, rgb(243 222 171 / 47%) 66%, transparent 95%) -38% 0 / 24% 100% no-repeat,
+        linear-gradient(#f5f5f3 22%, #d2d4d5) 0 0 / 100% 100% no-repeat;
       background-clip: text;
       color: transparent;
       animation: name-scan 8s var(--sweep-start) linear infinite paused;
@@ -126,7 +127,7 @@
   :global(#portfolio-main)[data-motion-paused] .hero h1 { animation: none; }
   @media (hover: hover) {
     :global(#portfolio-main):not([data-tab-hidden]):not([data-motion-paused]) .hero[data-visible] h1:hover {
-      animation: name-hover 1.8s linear both, name-scan 8s 5s linear infinite;
+      animation: name-hover 1.4s linear both, name-scan 8s 5s linear infinite;
     }
   }
   .nameWord {
@@ -137,12 +138,12 @@
 }
 @keyframes monogram-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes name-scan {
-  0% { background-position-x: -38%; }
-  22.5%, 100% { background-position-x: 138%; }
+  0% { background-position-x: -38%, 0%; }
+  17.5%, 100% { background-position-x: 138%, 0%; }
 }
 @keyframes name-hover {
-  from { background-position-x: -38%; }
-  to { background-position-x: 138%; }
+  from { background-position-x: -38%, 0%; }
+  to { background-position-x: 138%, 0%; }
 }
 @keyframes word-rise { from { transform: translateY(115%); } to { transform: none; } }
 @keyframes section-in { from { opacity: .58; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -219,6 +220,16 @@
     }
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  :global(#portfolio-main):not([data-motion-paused]) .aboutPortrait[data-entered] .portraitFrame {
+    animation: portrait-mask .75s var(--ease-out) 110ms backwards;
+  }
+  :global(#portfolio-main):not([data-motion-paused]) .aboutPortrait[data-entered]::before {
+    animation: portrait-rim .7s var(--ease-out) 245ms backwards;
+  }
+}
+@keyframes portrait-mask { from { clip-path: inset(0 0 12% 0); } to { clip-path: inset(0); } }
+@keyframes portrait-rim { from { clip-path: inset(0 100% 0 0); opacity: .35; } to { clip-path: inset(0); opacity: 1; } }
 @keyframes portrait-depth { from { translate: 0 -10px; } to { translate: 0 10px; } }
 .education { grid-area: education; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem 1rem; --reveal-delay: 135ms; }
 .education h3 { grid-column: 1 / -1; color: #ccc; font-size: .85rem; font-weight: 500; }
@@ -266,7 +277,7 @@
   }
 }
 @keyframes rail-progress { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-.experience article + article { margin-top: 1rem; }
+.experience article + article { margin-top: 1.25rem; }
 .organization {
   margin-left: calc(var(--rail-offset) + var(--date-width)); padding: 0 0 .6rem;
   border-bottom: 1px solid #2b2925;
@@ -288,19 +299,19 @@
 .role[open] summary::before { background: var(--gold-light); box-shadow: 0 0 11px #d6b57074; }
 .role summary:is(:hover, :focus-visible) .roleTitle { color: #f9e0ac; }
 .roleTitle { grid-column: 2; grid-row: 1; font-size: 1.04rem; font-weight: 520; line-height: 1.4; }
-.role .period { grid-column: 1; grid-row: 1; font-size: .9rem; color: var(--secondary-text); font-variant-numeric: tabular-nums; }
+.role .period { grid-column: 1; grid-row: 1; font-size: .96rem; color: #c5c5c5; font-variant-numeric: tabular-nums; }
 .chevron {
   grid-column: 3; grid-row: 1; justify-self: end; width: .5rem; height: .5rem;
   border-inline-end: 1px solid #cfc7b9; border-block-end: 1px solid #cfc7b9;
   rotate: 45deg; transition: rotate .22s var(--ease-out);
 }
 .role[open] .chevron { rotate: 225deg; }
-.role p { max-width: 65ch; margin: 0 .75rem .8rem calc(var(--rail-offset) + var(--date-width)); font-size: .98rem; line-height: 1.65; }
+.role p { max-width: 65ch; margin: 0 .75rem .8rem calc(var(--rail-offset) + var(--date-width)); font-size: 1rem; line-height: 1.65; }
 @supports selector(::details-content) {
   @media (prefers-reduced-motion: no-preference) {
     .role::details-content {
       interpolate-size: allow-keywords; height: 0; opacity: 0; overflow: clip;
-      transition: height .26s var(--ease-out), opacity .2s ease, content-visibility .26s allow-discrete;
+      transition: height .34s var(--ease-out), opacity .24s ease, content-visibility .34s allow-discrete;
     }
     .role[open]::details-content { height: auto; opacity: 1; }
   }
@@ -344,32 +355,25 @@ a.download:is(:hover, :focus-visible) { background: #29241b; border-color: #ecd4
   min-height: clamp(8rem, 20vw, 15rem);
   background: radial-gradient(ellipse at center, #d6b57015, transparent 69%);
 }
-.signatureMotion, .markObject {
-  position: relative; width: clamp(7.5rem, 17vw, 15rem); aspect-ratio: 1.25; transform-style: preserve-3d;
-}
-.signatureMotion { transform: rotateX(-9deg) rotateY(-17deg); }
-.markObject { transform: rotateX(var(--mark-y, 0deg)) rotateY(var(--mark-x, 0deg)); transition: transform .42s var(--ease-out); }
-.markObject span {
-  position: absolute; inset: 0;
-  mask: url("/mna-mark.svg") center / contain no-repeat;
-  background: linear-gradient(115deg, #524537, #927543 48%, #322c24 65%, #a28753);
-  transform: translateZ(calc(var(--depth) * -1.8px));
-}
-.markObject .markFace {
-  transform: translateZ(1px);
-  background: linear-gradient(122deg, #282826 17%, #625745 31%, #20201e 52%, #a58c62 72%, #282623 87%);
-  background-size: 160% 100%;
+.signatureMotion { width: clamp(7rem, 16vw, 13.25rem); transform-style: preserve-3d; transform: rotateX(-7deg) rotateY(-13deg); }
+.markObject {
+  display: block; width: 100%; overflow: visible;
+  transform: rotateX(var(--mark-y, 0deg)) rotateY(var(--mark-x, 0deg));
+  transition: transform .42s var(--ease-out);
 }
 @media (prefers-reduced-motion: no-preference) {
   .signatureMotion { animation: mark-turn 24s ease-in-out infinite paused; }
-  .markFace { animation: metal-light 21s ease-in-out infinite alternate paused; }
-  :global(main):not([data-motion-paused]):not([data-tab-hidden]) .signature[data-in-view] :is(.signatureMotion, .markFace) { animation-play-state: running; }
+  .markSheen { animation: metal-light 14s ease-in-out infinite paused; }
+  :global(main):not([data-motion-paused]):not([data-tab-hidden]) .signature[data-in-view] :is(.signatureMotion, .markSheen) { animation-play-state: running; }
 }
-@keyframes mark-turn { 50% { transform: rotateX(6deg) rotateY(13deg); } }
-@keyframes metal-light { to { background-position-x: 100%; } }
+@keyframes mark-turn { 50% { transform: rotateX(5deg) rotateY(9deg); } }
+@keyframes metal-light {
+  0%, 12% { transform: translateX(0) skewX(-16deg); }
+  49%, 100% { transform: translateX(420px) skewX(-16deg); }
+}
 .section[id="contact"] .contacts { gap: .35rem 1.4rem; }
 .section[id="contact"] .contacts a {
-  padding: .25rem 0;
+  padding: .25rem 0; font-size: 1rem;
   border: 0; border-radius: 0;
   background: linear-gradient(var(--gold), var(--gold)) left bottom / 0 1px no-repeat;
   transition: background-size .25s var(--ease-out), color .25s ease;
@@ -380,7 +384,7 @@ a.download:is(:hover, :focus-visible) { background: #29241b; border-color: #ecd4
 .footer {
   position: relative;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .75rem;
-  border-top: 1px solid #8c6c3a4d; margin-top: clamp(1.5rem, 3vw, 2.6rem); padding-top: .65rem; font-size: .83rem;
+  border-top: 1px solid #8c6c3a4d; margin-top: clamp(1.5rem, 3vw, 2.6rem); padding-top: .65rem; font-size: .9rem;
 }
 .footer::before {
   content: ""; position: absolute; inset: -1px 0 auto; height: 1px; pointer-events: none;
